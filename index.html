@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>TARA Town Cafe</title>
   <style>
     * {
@@ -10,27 +10,30 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
     }
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       background-color: #0b0f19;
       color: #f3f4f6;
       font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
     }
     header {
       background: #111827;
       border-bottom: 2px solid #374151;
-      padding: 8px 16px;
+      padding: 6px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 10;
+      flex-shrink: 0;
+      z-index: 20;
     }
     .brand-title {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 900;
       letter-spacing: 2px;
       color: #38bdf8;
@@ -38,39 +41,49 @@
     }
     .header-controls {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       align-items: center;
     }
     .coin-badge {
       background: #1f2937;
       border: 1px solid #eab308;
       color: #facc15;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 4px;
       font-weight: bold;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
+      white-space: nowrap;
     }
     .action-btn {
       background: #374151;
       color: #f9fafb;
       border: 1px solid #4b5563;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 4px;
       cursor: pointer;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: bold;
-      transition: background 0.15s;
+      transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .action-btn:hover {
       background: #4b5563;
+      border-color: #38bdf8;
     }
     .action-btn:active {
       transform: translateY(1px);
     }
+    .action-btn.selected {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
     #game-container {
       position: relative;
       flex: 1;
+      width: 100%;
+      min-height: 0;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -84,38 +97,43 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       cursor: crosshair;
+      display: block;
     }
     #instruction-card {
       position: absolute;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(17, 24, 39, 0.92);
       border: 2px solid #38bdf8;
       color: #fff;
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       pointer-events: none;
-      transition: opacity 0.5s ease;
-      z-index: 20;
+      transition: opacity 0.6s ease;
+      z-index: 25;
+      text-align: center;
+      white-space: nowrap;
     }
     footer {
       background: #111827;
       border-top: 2px solid #374151;
-      padding: 8px 16px;
+      padding: 6px 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
       position: relative;
       z-index: 30;
     }
     .footer-left {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .chat-container {
       display: flex;
@@ -126,58 +144,59 @@
       background: #1f2937;
       border: 1px solid #4b5563;
       color: #fff;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 4px;
       font-family: inherit;
+      font-size: 0.8rem;
       outline: none;
-      width: 180px;
+      width: 150px;
     }
     .chat-input:focus {
       border-color: #38bdf8;
     }
-    /* Fixed overlay: anchors across the bottom of the game viewport */
+    /* Modal overlay: fills above bottom toolbar without clipping */
     .modal-overlay {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
       width: 100%;
-      background: rgba(17, 24, 39, 0.98);
+      background: rgba(15, 23, 42, 0.98);
       border-top: 3px solid #38bdf8;
-      max-height: 60vh;
+      max-height: 65vh;
       overflow-y: auto;
-      padding: 16px 20px 24px 20px;
+      padding: 14px 16px 20px 16px;
       display: none;
       z-index: 100;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.9);
     }
     .modal-header-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       grid-column: 1 / -1;
-      border-bottom: 1px solid #374151;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
     }
     .modal-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
     .modal-section-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: bold;
-      color: #9ca3af;
+      color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 1px;
-      margin: 10px 0 6px 0;
+      margin: 10px 0 4px 0;
       grid-column: 1 / -1;
     }
     .menu-item-btn {
-      background: #1f2937;
-      border: 1px solid #374151;
-      padding: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 8px;
       border-radius: 4px;
       color: #f3f4f6;
       font-family: inherit;
@@ -186,35 +205,41 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       text-align: center;
     }
     .menu-item-btn:hover {
       border-color: #38bdf8;
-      background: #374151;
+      background: #334155;
     }
     .menu-item-btn.selected {
       border-color: #ec4899;
-      background: #374151;
+      background: #334155;
       font-weight: bold;
+      box-shadow: 0 0 8px rgba(236, 72, 153, 0.4);
     }
     .palette-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       grid-column: 1 / -1;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .color-swatch {
       width: 28px;
       height: 28px;
       border-radius: 4px;
-      border: 2px solid #374151;
+      border: 2px solid #334155;
       cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .color-swatch:hover {
+      transform: scale(1.1);
     }
     .color-swatch.active {
-      border-color: #fff;
-      transform: scale(1.1);
+      border-color: #ffffff;
+      transform: scale(1.15);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
     }
   </style>
 </head>
@@ -240,25 +265,25 @@
         <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
       </div>
       <div class="modal-grid">
-        <div class="modal-section-title">Gender & Wardrobe Base</div>
+        <div class="modal-section-title">Gender Style Switcher</div>
         <div style="grid-column: 1 / -1; display: flex; gap: 8px;">
-          <button id="gender-female-btn" class="action-btn selected">Female Styles</button>
-          <button id="gender-male-btn" class="action-btn">Male Styles</button>
+          <button id="gender-female-btn-w" class="action-btn" onclick="setAvatarGender('female')">Female Styles</button>
+          <button id="gender-male-btn-w" class="action-btn" onclick="setAvatarGender('male')">Male Styles</button>
         </div>
 
-        <div class="modal-section-title">Top Color Dye</div>
+        <div class="modal-section-title">Top / Shirt Color Dye</div>
         <div id="top-palette" class="palette-row"></div>
 
-        <div class="modal-section-title">Bottom Color Dye</div>
+        <div class="modal-section-title">Bottom / Pants Color Dye</div>
         <div id="bottom-palette" class="palette-row"></div>
 
         <div class="modal-section-title">Shoe Color Dye</div>
         <div id="shoe-palette" class="palette-row"></div>
 
-        <div class="modal-section-title" id="tops-title">Tops & Dresses</div>
+        <div class="modal-section-title" id="tops-title">Tops & Shirts</div>
         <div id="tops-container" style="grid-column: 1 / -1; display: contents;"></div>
 
-        <div class="modal-section-title" id="bottoms-title">Bottoms & Skirts</div>
+        <div class="modal-section-title" id="bottoms-title">Bottoms & Pants</div>
         <div id="bottoms-container" style="grid-column: 1 / -1; display: contents;"></div>
       </div>
     </div>
@@ -270,13 +295,19 @@
         <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
       </div>
       <div class="modal-grid">
-        <div class="modal-section-title">Skin Tones (6 Tones)</div>
+        <div class="modal-section-title">Gender Option</div>
+        <div style="grid-column: 1 / -1; display: flex; gap: 8px;">
+          <button id="gender-female-btn-a" class="action-btn" onclick="setAvatarGender('female')">Female Avatar</button>
+          <button id="gender-male-btn-a" class="action-btn" onclick="setAvatarGender('male')">Male Avatar</button>
+        </div>
+
+        <div class="modal-section-title">Skin Tones (6 Pigments)</div>
         <div id="skin-palette" class="palette-row"></div>
 
         <div class="modal-section-title">Hair Color Dyes</div>
         <div id="hair-palette" class="palette-row"></div>
 
-        <div class="modal-section-title">Hair Styles</div>
+        <div class="modal-section-title" id="hair-style-title">Hair Styles</div>
         <div id="hair-styles-container" style="grid-column: 1 / -1; display: contents;"></div>
       </div>
     </div>
@@ -342,7 +373,7 @@
   </footer>
 
   <script>
-    // Instruction banner fade
+    // Instruction banner fade-out
     setTimeout(() => {
       const banner = document.getElementById('instruction-card');
       if (banner) {
@@ -441,14 +472,40 @@
       if (!isVisible) el.style.display = 'block';
     };
 
-    // Prevent clicks inside modals from triggering canvas walking
+    // Shield all modal clicks from triggering movement on canvas
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
       overlay.addEventListener('click', (e) => e.stopPropagation());
     });
+    document.querySelector('footer').addEventListener('click', (e) => e.stopPropagation());
+    document.querySelector('header').addEventListener('click', (e) => e.stopPropagation());
 
-    // Input Handling
+    // Gender Switcher synced across all menus
+    window.setAvatarGender = function(g) {
+      player.gender = g;
+      if (g === 'male') {
+        player.topType = 'tshirt';
+        player.bottomType = 'jeans';
+        player.hairStyle = 'shortFade';
+      } else {
+        player.topType = 'shortDress';
+        player.bottomType = 'none';
+        player.hairStyle = 'beehive';
+      }
+      syncGenderButtonStates();
+      refreshWardrobeUI();
+      refreshHairStylesUI();
+    };
+
+    function syncGenderButtonStates() {
+      const isFemale = player.gender === 'female';
+      document.getElementById('gender-female-btn-w').classList.toggle('selected', isFemale);
+      document.getElementById('gender-male-btn-w').classList.toggle('selected', !isFemale);
+      document.getElementById('gender-female-btn-a').classList.toggle('selected', isFemale);
+      document.getElementById('gender-male-btn-a').classList.toggle('selected', !isFemale);
+    }
+
+    // Input Handling for Movement
     canvas.addEventListener('click', (e) => {
-      // If a menu overlay is currently open, clicking on the canvas closes it
       const anyOpen = Array.from(document.querySelectorAll('.modal-overlay')).some(el => el.style.display === 'block');
       if (anyOpen) {
         window.closeAllOverlays();
@@ -572,7 +629,8 @@
       } else {
         const maleTops = [
           { id: 'tshirt', label: 'T-Shirt (Exposed Forearms)' },
-          { id: 'hoodie', label: 'Hoodie (Over Head)' }
+          { id: 'hoodie', label: 'Hoodie (Over Head)' },
+          { id: 'suitJacket', label: 'Business Suit Top' }
         ];
         maleTops.forEach(t => {
           const btn = document.createElement('button');
@@ -584,7 +642,8 @@
 
         const maleBottoms = [
           { id: 'jeans', label: 'Jeans' },
-          { id: 'shorts', label: 'Shorts (Exposed Shins)' }
+          { id: 'shorts', label: 'Shorts (Exposed Shins)' },
+          { id: 'suitPants', label: 'Suit Slacks' }
         ];
         maleBottoms.forEach(b => {
           const btn = document.createElement('button');
@@ -599,13 +658,25 @@
     function refreshHairStylesUI() {
       const container = document.getElementById('hair-styles-container');
       container.innerHTML = '';
-      const styles = [
-        { id: 'beehive', label: 'Beehive' },
-        { id: 'highPonytail', label: 'High Ponytail' },
-        { id: 'longBack', label: 'Long (Back-Flowing)' },
-        { id: 'longBangs', label: 'Long with Bangs' },
-        { id: 'shortCrop', label: 'Short Crop' }
-      ];
+      let styles = [];
+
+      if (player.gender === 'female') {
+        styles = [
+          { id: 'beehive', label: 'Beehive' },
+          { id: 'highPonytail', label: 'High Ponytail' },
+          { id: 'longBack', label: 'Long (Back-Flowing)' },
+          { id: 'longBangs', label: 'Long with Bangs' },
+          { id: 'shortCrop', label: 'Short Crop' }
+        ];
+      } else {
+        styles = [
+          { id: 'shortFade', label: 'Short Fade' },
+          { id: 'sidePart', label: 'Side Part' },
+          { id: 'buzzCut', label: 'Buzz Cut' },
+          { id: 'texturedCrop', label: 'Textured Crop' }
+        ];
+      }
+
       styles.forEach(s => {
         const btn = document.createElement('button');
         btn.className = 'menu-item-btn' + (player.hairStyle === s.id ? ' selected' : '');
@@ -614,24 +685,6 @@
         container.appendChild(btn);
       });
     }
-
-    document.getElementById('gender-female-btn').onclick = () => {
-      player.gender = 'female';
-      player.topType = 'shortDress';
-      player.bottomType = 'none';
-      document.getElementById('gender-female-btn').classList.add('selected');
-      document.getElementById('gender-male-btn').classList.remove('selected');
-      refreshWardrobeUI();
-    };
-
-    document.getElementById('gender-male-btn').onclick = () => {
-      player.gender = 'male';
-      player.topType = 'tshirt';
-      player.bottomType = 'jeans';
-      document.getElementById('gender-male-btn').classList.add('selected');
-      document.getElementById('gender-female-btn').classList.remove('selected');
-      refreshWardrobeUI();
-    };
 
     window.triggerInteraction = (type) => {
       player.interaction = type;
@@ -730,7 +783,7 @@
       } catch (err) {}
     }
 
-    // Render Character Sprites
+    // Render Characters
     function drawAvatar(c, x, y, char, isMara = false, tick = 0) {
       c.save();
       c.translate(x, y);
@@ -762,7 +815,7 @@
       if (char.interactionTimer > 0) {
         const iProg = (180 - char.interactionTimer) / 180;
         if (char.interaction === 'highfive') {
-          rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2; // Realistic upward angle toward shoulder
+          rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2; // Realistic upward reach to shoulder
         } else if (char.interaction === 'handshake') {
           rightArmAngle = -0.5 + Math.sin(iProg * Math.PI * 10) * 0.18; // Downward waist reach
         } else if (char.interaction === 'fistbump') {
@@ -775,7 +828,7 @@
 
       c.translate(0, -bodyBob);
 
-      // Back Hair
+      // Back Hair (Female long styles)
       if (char.hairStyle === 'longBack' || char.hairStyle === 'longBangs') {
         c.fillStyle = char.hairColor;
         c.fillRect(-18, -62, 36, 42);
@@ -791,10 +844,13 @@
       const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
       const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
 
+      const isShorts = char.bottomType === 'shorts';
+      const isPants = char.bottomType === 'jeans' || char.bottomType === 'pants' || char.bottomType === 'suitPants';
+
       // Left Leg
-      c.fillStyle = (char.bottomType === 'shorts') ? char.skinTone : (char.bottomType === 'jeans' || char.bottomType === 'pants' ? char.bottomColor : char.skinTone);
+      c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
       c.fillRect(-10, -20 + lLegOffset, 8, 20);
-      if (char.bottomType === 'shorts') {
+      if (isShorts) {
         c.fillStyle = char.bottomColor;
         c.fillRect(-10, -20 + lLegOffset, 8, 9);
       }
@@ -802,16 +858,16 @@
       c.fillRect(-12, -2 + lLegOffset, 10, 5);
 
       // Right Leg
-      c.fillStyle = (char.bottomType === 'shorts') ? char.skinTone : (char.bottomType === 'jeans' || char.bottomType === 'pants' ? char.bottomColor : char.skinTone);
+      c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
       c.fillRect(2, -20 + rLegOffset, 8, 20);
-      if (char.bottomType === 'shorts') {
+      if (isShorts) {
         c.fillStyle = char.bottomColor;
         c.fillRect(2, -20 + rLegOffset, 8, 9);
       }
       c.fillStyle = char.shoeColor;
       c.fillRect(2, -2 + rLegOffset, 10, 5);
 
-      // Skirt / Dress bottom
+      // Skirt / Dress Bottom
       if (char.topType === 'longDress' || char.topType === 'longSummerDress') {
         c.fillStyle = char.topColor;
         c.fillRect(-14, -28, 28, 26);
@@ -827,14 +883,14 @@
       c.fillStyle = char.skinTone;
       c.fillRect(-12, -45, 24, 24);
 
-      // Top Clothing
+      // Top Attire
       c.fillStyle = char.topColor;
       if (char.topType === 'tshirt') {
         c.fillRect(-12, -45, 24, 20);
       } else if (char.topType === 'hoodie') {
         c.fillRect(-13, -46, 26, 24);
-      } else if (char.topType === 'blouse') {
-        c.fillRect(-11, -44, 22, 18);
+      } else if (char.topType === 'blouse' || char.topType === 'suitJacket') {
+        c.fillRect(-12, -45, 24, 22);
       } else if (char.topType.includes('SummerDress')) {
         c.fillRect(-10, -38, 20, 14);
         c.fillRect(-8, -45, 3, 7);
@@ -849,7 +905,7 @@
         c.fillStyle = char.topColor;
         c.fillRect(-4, 0, 6, 8);
         c.fillStyle = char.skinTone;
-        c.fillRect(-4, 8, 6, 14); // Forearm in skin tone
+        c.fillRect(-4, 8, 6, 14); // Forearms exposed in skin tone
       } else if (char.topType === 'longSummerDress' || char.topType === 'shortSummerDress') {
         c.fillStyle = char.skinTone;
         c.fillRect(-4, 0, 6, 22);
@@ -890,7 +946,7 @@
       c.fillRect(-6, -56, 3, 4);
       c.fillRect(3, -56, 3, 4);
 
-      // Hair Styles
+      // Hair Styles (Female & Male)
       c.fillStyle = char.hairColor;
       if (char.topType === 'hoodie') {
         c.fillStyle = char.topColor;
@@ -911,6 +967,17 @@
       } else if (char.hairStyle === 'shortCrop') {
         c.fillRect(-11, -66, 22, 6);
         c.fillRect(-11, -62, 3, 6);
+      } else if (char.hairStyle === 'shortFade') {
+        c.fillRect(-11, -67, 22, 6);
+        c.fillRect(-11, -64, 2, 8);
+      } else if (char.hairStyle === 'sidePart') {
+        c.fillRect(-11, -68, 22, 7);
+        c.fillRect(-12, -64, 5, 8);
+      } else if (char.hairStyle === 'buzzCut') {
+        c.fillRect(-11, -66, 22, 3);
+      } else if (char.hairStyle === 'texturedCrop') {
+        c.fillRect(-11, -68, 22, 7);
+        c.fillRect(-8, -71, 16, 4);
       }
 
       // Nameplate
@@ -938,7 +1005,7 @@
         c.fillText(char.giftMsg, 0, -120);
       }
 
-      // Chat Bubble (positioned safely above avatar)
+      // Chat Bubble
       if (char.chatTimer > 0) {
         c.font = 'bold 16px Courier New';
         const msgW = c.measureText(char.chatMsg).width + 16;
@@ -954,12 +1021,12 @@
       c.restore();
     }
 
-    // Main Animation Loop
+    // Main Game Loop
     let tick = 0;
     function loop() {
       tick++;
 
-      // Move Player
+      // Player Movement Interpolation
       const dx = player.targetX - player.x;
       const dy = player.targetY - player.y;
       const dist = Math.hypot(dx, dy);
@@ -971,13 +1038,13 @@
         player.y = player.targetY;
       }
 
-      // Decrement Action Timers
+      // Timer updates
       if (player.chatTimer > 0) player.chatTimer--;
       if (player.interactionTimer > 0) player.interactionTimer--;
       if (player.giftTimer > 0) player.giftTimer--;
       if (mara.chatTimer > 0) mara.chatTimer--;
 
-      // Render World with Clamped Zoom Camera
+      // Render World with Zoom Clamping
       const { camX, camY, viewW, viewH, zoom } = getCameraViewport();
       ctx.clearRect(0, 0, WORLD_W, WORLD_H);
 
@@ -985,11 +1052,11 @@
       ctx.scale(zoom, zoom);
       ctx.translate(-camX, -camY);
 
-      // 1. Back Wall
+      // Back Wall
       ctx.fillStyle = '#1e1b4b';
       ctx.fillRect(0, 0, WORLD_W, 200);
 
-      // Neon Sign
+      // Retro Neon Sign
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(WORLD_W / 2 - 250, 40, 500, 70);
       ctx.strokeStyle = '#ec4899';
@@ -1005,7 +1072,7 @@
       ctx.fillStyle = '#312e81';
       ctx.fillRect(0, 200, WORLD_W, WORLD_H - 200);
 
-      // 2. Dance Floor Grid (Right Third)
+      // Dance Floor Grid (Right Third)
       const dfStartX = 980;
       const dfStartY = 240;
       const cols = 6;
@@ -1027,7 +1094,7 @@
       ctx.arc(dfStartX + 170 + Math.sin(tick * 0.03) * 60, dfStartY + 110, 100, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3. Cafe Counter & Mara (Left)
+      // Cafe Counter & Bar (Left)
       ctx.fillStyle = '#475569';
       ctx.fillRect(80, 220, 240, 80);
       ctx.fillStyle = '#334155';
@@ -1038,7 +1105,7 @@
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(115, 175, 15, 10);
 
-      // Draw Characters
+      // Render Mara & Player
       drawAvatar(ctx, mara.x, mara.y, mara, true, tick);
       drawAvatar(ctx, player.x, player.y, player, false, tick);
 
@@ -1047,8 +1114,9 @@
       requestAnimationFrame(loop);
     }
 
-    // Initialization
+    // Initialize UI and Palettes
     buildColorPalettes();
+    syncGenderButtonStates();
     refreshWardrobeUI();
     refreshHairStylesUI();
     requestAnimationFrame(loop);

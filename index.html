@@ -158,7 +158,7 @@
       font-family: inherit;
       font-size: 0.8rem;
       outline: none;
-      width: 150px;
+      width: 220px;
     }
     .chat-input:focus {
       border-color: #38bdf8;
@@ -434,7 +434,7 @@
       <button id="zoom-btn" class="action-btn">🔍 Zoom: 1.0x</button>
     </div>
     <div class="chat-container">
-      <input id="chat-text" class="chat-input" type="text" placeholder="Say something..." maxlength="35" />
+      <input id="chat-text" class="chat-input" type="text" placeholder="Say something long..." maxlength="105" />
       <button id="chat-send-btn" class="action-btn">Chat</button>
     </div>
   </footer>
@@ -581,8 +581,8 @@
 
       const distMara = Math.hypot(worldX - mara.x, worldY - mara.y);
       if (distMara < 60) {
-        mara.chatMsg = "Hey! Welcome to TARA Town Cafe!";
-        mara.chatTimer = 180;
+        mara.chatMsg = "Hey! Welcome to TARA Town Cafe! Take a look around or grab a seat!";
+        mara.chatTimer = 220;
         return;
       }
 
@@ -755,8 +755,8 @@
         document.getElementById('coin-display').textContent = `💰 ${player.coins} Coins`;
         player.giftMsg = `Sent ${name}!`;
         player.giftTimer = 180;
-        mara.chatMsg = `Thank you for the ${name}!`;
-        mara.chatTimer = 180;
+        mara.chatMsg = `Thank you so much for the ${name}!`;
+        mara.chatTimer = 200;
       } else {
         alert("Not enough coins! Check the Buy Coins shop.");
       }
@@ -782,7 +782,7 @@
       const input = document.getElementById('chat-text');
       if (input.value.trim() !== '') {
         player.chatMsg = input.value.trim();
-        player.chatTimer = 240;
+        player.chatTimer = Math.max(240, input.value.trim().length * 6);
         input.value = '';
       }
     };
@@ -834,6 +834,28 @@
       } catch (err) {}
     }
 
+    // Helper: Wrap text into multiple lines within a max width constraint
+    function wrapTextLines(c, text, maxW) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = '';
+
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const testLine = currentLine ? currentLine + ' ' + word : word;
+        const testW = c.measureText(testLine).width;
+
+        if (testW > maxW && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
     function drawAvatar(c, x, y, char, isMara = false, tick = 0) {
       c.save();
       c.translate(x, y);
@@ -850,7 +872,7 @@
       if (char.danceMove !== 'none' && !moving) {
         const dRate = (tick * 0.12) / danceSlowdown;
         if (char.danceMove === 'sideToSide') {
-          // Uses same rhythm as two-step side slide, with arms raised high above head
+          // Arms up side-to-side with matching lateral leg shifts
           bodyBob = Math.abs(Math.sin(dRate * 2)) * 3;
           hipSway = Math.sin(dRate) * 5;
           danceLegShift = Math.sin(dRate) * 4;
@@ -896,7 +918,6 @@
       c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
       c.fill();
 
-      // Leg shifts: include walking and dancing side-to-side kinetics
       const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
       const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
       const lLegXShift = (!moving && danceLegShift !== 0) ? -danceLegShift : 0;
@@ -941,10 +962,10 @@
       c.fillStyle = char.skinTone;
       c.fillRect(-12, -45, 24, 24);
 
-      // Top Attire (extended down to -20 for men so tops flush cleanly against bottoms with zero exposed skin gap)
+      // Top Attire
       c.fillStyle = char.topColor;
       if (char.gender === 'male') {
-        c.fillRect(-12, -46, 24, 26); // Covers through y: -20, meeting jeans/shorts directly
+        c.fillRect(-12, -46, 24, 26);
       } else {
         if (char.topType === 'blouse') {
           c.fillRect(-12, -45, 24, 25);
@@ -955,7 +976,7 @@
         }
       }
 
-      // Left Arm (Shoulder anchored at x: -12, y: -42)
+      // Left Arm
       c.save();
       c.translate(-12, -42);
       c.rotate(leftArmAngle + (moving ? -walkCycle * 0.4 : 0));
@@ -975,7 +996,7 @@
       }
       c.restore();
 
-      // Right Arm (Shoulder anchored at x: 12, y: -42)
+      // Right Arm
       c.save();
       c.translate(12, -42);
       c.rotate(rightArmAngle + (moving ? walkCycle * 0.4 : 0));
@@ -1057,14 +1078,24 @@
         c.fillText(char.giftMsg, 0, -120);
       }
 
+      // Dynamic Multiline Chat Bubble Supporting 100+ Characters
       if (char.chatTimer > 0) {
-        c.font = 'bold 28px Courier New';
-        const textMetrics = c.measureText(char.chatMsg);
-        const textW = textMetrics.width;
-        const boxPadX = 14;
-        const bubbleW = textW + boxPadX * 2;
-        const bubbleH = 50;
-        const bubbleY = -170;
+        c.font = 'bold 22px Courier New';
+        const maxBubbleW = 340;
+        const lines = wrapTextLines(c, char.chatMsg, maxBubbleW - 32);
+        const lineHeight = 28;
+        const padX = 16;
+        const padY = 12;
+
+        let widestLine = 0;
+        for (let l of lines) {
+          const w = c.measureText(l).width;
+          if (w > widestLine) widestLine = w;
+        }
+
+        const bubbleW = widestLine + padX * 2;
+        const bubbleH = lines.length * lineHeight + padY * 2;
+        const bubbleY = -120 - bubbleH;
 
         c.fillStyle = 'rgba(17, 24, 39, 0.95)';
         c.strokeStyle = '#38bdf8';
@@ -1072,6 +1103,7 @@
         c.fillRect(-bubbleW / 2, bubbleY, bubbleW, bubbleH);
         c.strokeRect(-bubbleW / 2, bubbleY, bubbleW, bubbleH);
 
+        // Speech bubble triangular pointer
         c.fillStyle = 'rgba(17, 24, 39, 0.95)';
         c.beginPath();
         c.moveTo(-10, bubbleY + bubbleH);
@@ -1085,10 +1117,14 @@
         c.lineTo(10, bubbleY + bubbleH);
         c.stroke();
 
+        // Render each wrapped line centered
         c.fillStyle = '#ffffff';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(char.chatMsg, 0, bubbleY + bubbleH / 2);
+        for (let i = 0; i < lines.length; i++) {
+          const lineY = bubbleY + padY + i * lineHeight + lineHeight / 2;
+          c.fillText(lines[i], 0, lineY);
+        }
         c.textBaseline = 'alphabetic';
       }
 

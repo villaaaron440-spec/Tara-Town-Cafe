@@ -843,20 +843,30 @@
       let leftArmAngle = 0;
       let rightArmAngle = 0;
       let bodyBob = moving ? Math.abs(Math.sin(tick * 0.2)) * 3 : 0;
+      let hipSway = 0;
+      let danceLegShift = 0;
 
+      // Dancing Kinetics
       if (char.danceMove !== 'none' && !moving) {
         const dRate = (tick * 0.12) / danceSlowdown;
         if (char.danceMove === 'sideToSide') {
-          bodyBob = Math.abs(Math.sin(dRate)) * 4;
-          leftArmAngle = -2.2 + Math.sin(dRate) * 0.3;
-          rightArmAngle = 2.2 + Math.sin(dRate) * 0.3;
+          // Uses same rhythm as two-step side slide, with arms raised high above head
+          bodyBob = Math.abs(Math.sin(dRate * 2)) * 3;
+          hipSway = Math.sin(dRate) * 5;
+          danceLegShift = Math.sin(dRate) * 4;
+          leftArmAngle = -2.4 + Math.sin(dRate) * 0.45;
+          rightArmAngle = 2.4 + Math.sin(dRate) * 0.45;
+        } else if (char.danceMove === 'step') {
+          // Two-step slide with leg side-to-side kinetics and lateral sway
+          bodyBob = Math.abs(Math.sin(dRate * 2)) * 3;
+          hipSway = Math.sin(dRate) * 5;
+          danceLegShift = Math.sin(dRate) * 4;
+          leftArmAngle = Math.cos(dRate) * 0.6;
+          rightArmAngle = -Math.cos(dRate) * 0.6;
         } else if (char.danceMove === 'bounce') {
           bodyBob = Math.abs(Math.sin(dRate * 1.5)) * 6;
           leftArmAngle = Math.sin(dRate * 1.5) * 0.8;
           rightArmAngle = -Math.sin(dRate * 1.5) * 0.8;
-        } else if (char.danceMove === 'step') {
-          leftArmAngle = Math.cos(dRate) * 0.6;
-          rightArmAngle = -Math.cos(dRate) * 0.6;
         }
       }
 
@@ -874,7 +884,7 @@
         }
       }
 
-      c.translate(0, -bodyBob);
+      c.translate(hipSway, -bodyBob);
 
       if (char.hairStyle === 'longBack' || char.hairStyle === 'longBangs') {
         c.fillStyle = char.hairColor;
@@ -886,30 +896,36 @@
       c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
       c.fill();
 
+      // Leg shifts: include walking and dancing side-to-side kinetics
       const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
       const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
+      const lLegXShift = (!moving && danceLegShift !== 0) ? -danceLegShift : 0;
+      const rLegXShift = (!moving && danceLegShift !== 0) ? danceLegShift : 0;
 
       const isShorts = char.bottomType === 'shorts';
       const isPants = char.bottomType === 'jeans' || char.bottomType === 'pants' || char.bottomType === 'suitPants';
 
+      // Left Leg
       c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
-      c.fillRect(-10, -20 + lLegOffset, 8, 20);
+      c.fillRect(-10 + lLegXShift, -20 + lLegOffset, 8, 20);
       if (isShorts) {
         c.fillStyle = char.bottomColor;
-        c.fillRect(-10, -20 + lLegOffset, 8, 9);
+        c.fillRect(-10 + lLegXShift, -20 + lLegOffset, 8, 9);
       }
       c.fillStyle = char.shoeColor;
-      c.fillRect(-12, -2 + lLegOffset, 10, 5);
+      c.fillRect(-12 + lLegXShift, -2 + lLegOffset, 10, 5);
 
+      // Right Leg
       c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
-      c.fillRect(2, -20 + rLegOffset, 8, 20);
+      c.fillRect(2 + rLegXShift, -20 + rLegOffset, 8, 20);
       if (isShorts) {
         c.fillStyle = char.bottomColor;
-        c.fillRect(2, -20 + rLegOffset, 8, 9);
+        c.fillRect(2 + rLegXShift, -20 + rLegOffset, 8, 9);
       }
       c.fillStyle = char.shoeColor;
-      c.fillRect(2, -2 + rLegOffset, 10, 5);
+      c.fillRect(2 + rLegXShift, -2 + rLegOffset, 10, 5);
 
+      // Skirt / Dress Bottom
       if (char.topType === 'longDress' || char.topType === 'longSummerDress') {
         c.fillStyle = char.topColor;
         c.fillRect(-14, -28, 28, 26);
@@ -921,22 +937,25 @@
         c.fillRect(-13, -28, 26, 14);
       }
 
+      // Torso Base
       c.fillStyle = char.skinTone;
       c.fillRect(-12, -45, 24, 24);
 
+      // Top Attire (extended down to -20 for men so tops flush cleanly against bottoms with zero exposed skin gap)
       c.fillStyle = char.topColor;
-      if (char.topType === 'tshirt') {
-        c.fillRect(-12, -45, 24, 20);
-      } else if (char.topType === 'hoodie') {
-        c.fillRect(-13, -46, 26, 24);
-      } else if (char.topType === 'blouse' || char.topType === 'suitJacket') {
-        c.fillRect(-12, -45, 24, 22);
-      } else if (char.topType.includes('SummerDress')) {
-        c.fillRect(-10, -38, 20, 14);
-        c.fillRect(-8, -45, 3, 7);
-        c.fillRect(5, -45, 3, 7);
+      if (char.gender === 'male') {
+        c.fillRect(-12, -46, 24, 26); // Covers through y: -20, meeting jeans/shorts directly
+      } else {
+        if (char.topType === 'blouse') {
+          c.fillRect(-12, -45, 24, 25);
+        } else if (char.topType.includes('SummerDress')) {
+          c.fillRect(-10, -38, 20, 14);
+          c.fillRect(-8, -45, 3, 7);
+          c.fillRect(5, -45, 3, 7);
+        }
       }
 
+      // Left Arm (Shoulder anchored at x: -12, y: -42)
       c.save();
       c.translate(-12, -42);
       c.rotate(leftArmAngle + (moving ? -walkCycle * 0.4 : 0));
@@ -956,6 +975,7 @@
       }
       c.restore();
 
+      // Right Arm (Shoulder anchored at x: 12, y: -42)
       c.save();
       c.translate(12, -42);
       c.rotate(rightArmAngle + (moving ? walkCycle * 0.4 : 0));
@@ -1037,7 +1057,6 @@
         c.fillText(char.giftMsg, 0, -120);
       }
 
-      // 2X Scaled Chat Bubble with Text Filling Entire Box
       if (char.chatTimer > 0) {
         c.font = 'bold 28px Courier New';
         const textMetrics = c.measureText(char.chatMsg);

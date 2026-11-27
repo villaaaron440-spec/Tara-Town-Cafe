@@ -79,6 +79,15 @@
       border-color: #38bdf8;
       color: #ffffff;
     }
+    .action-btn.gold {
+      background: #854d0e;
+      border-color: #eab308;
+      color: #fef08a;
+    }
+    .action-btn.gold:hover {
+      background: #a16207;
+      border-color: #fde047;
+    }
     #game-container {
       position: relative;
       flex: 1;
@@ -154,7 +163,6 @@
     .chat-input:focus {
       border-color: #38bdf8;
     }
-    /* Modal overlay: fills above bottom toolbar without clipping */
     .modal-overlay {
       position: absolute;
       bottom: 0;
@@ -207,6 +215,7 @@
       align-items: center;
       gap: 3px;
       text-align: center;
+      text-decoration: none;
     }
     .menu-item-btn:hover {
       border-color: #38bdf8;
@@ -241,6 +250,32 @@
       transform: scale(1.15);
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
     }
+    .payment-card {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .payment-title {
+      font-weight: bold;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .payment-tag {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      color: #facc15;
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
@@ -257,6 +292,37 @@
   <div id="game-container">
     <canvas id="cafeCanvas" width="1440" height="540"></canvas>
     <div id="instruction-card">Click anywhere on floor to walk • Mara is at the counter</div>
+
+    <!-- Purchase Coins Overlay -->
+    <div id="purchase-menu" class="modal-overlay">
+      <div class="modal-header-bar">
+        <span style="font-weight: bold; color: #facc15;">💰 COIN SHOP (100 Coins = $5)</span>
+        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
+      </div>
+      <div style="margin-bottom: 12px; font-size: 0.85rem; color: #cbd5e1;">
+        Support TARA Town Cafe! Rate: <strong>100 Coins = $5.00 USD</strong>. Send payment via PayPal or Cash App with your username as the note:
+      </div>
+      <div class="modal-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+        <div class="payment-card">
+          <div class="payment-title" style="color: #38bdf8;">🅿️ PayPal</div>
+          <div>Recipient Handle:</div>
+          <div class="payment-tag">@AaronVilla171</div>
+          <div style="font-size: 0.75rem; color: #94a3b8;">Direct link: paypal.me/AaronVilla171</div>
+          <a class="menu-item-btn" href="https://paypal.me/AaronVilla171" target="_blank" rel="noopener noreferrer" style="background: #0284c7; color: #fff; margin-top: 4px;">
+            Open PayPal ($5 / 100 Coins) ↗
+          </a>
+        </div>
+        <div class="payment-card">
+          <div class="payment-title" style="color: #4ade80;">💵 Cash App</div>
+          <div>Recipient Cashtag:</div>
+          <div class="payment-tag">$ajavi1979</div>
+          <div style="font-size: 0.75rem; color: #94a3b8;">Direct link: cash.app/$ajavi1979</div>
+          <a class="menu-item-btn" href="https://cash.app/$ajavi1979" target="_blank" rel="noopener noreferrer" style="background: #16a34a; color: #fff; margin-top: 4px;">
+            Open Cash App ($5 / 100 Coins) ↗
+          </a>
+        </div>
+      </div>
+    </div>
 
     <!-- Wardrobe Menu Overlay -->
     <div id="wardrobe-menu" class="modal-overlay">
@@ -358,6 +424,7 @@
 
   <footer>
     <div class="footer-left">
+      <button id="btn-purchase" class="action-btn gold" onclick="toggleOverlay('purchase-menu')">💰 Buy Coins ▾</button>
       <button id="btn-interactions" class="action-btn" onclick="toggleOverlay('interactions-menu')">Interactions ▾</button>
       <button id="btn-dance" class="action-btn" onclick="toggleOverlay('dance-menu')">Dances ▾</button>
       <button id="dance-speed-btn" class="action-btn">🐢 Dance: 1x</button>
@@ -373,7 +440,6 @@
   </footer>
 
   <script>
-    // Instruction banner fade-out
     setTimeout(() => {
       const banner = document.getElementById('instruction-card');
       if (banner) {
@@ -387,7 +453,6 @@
     const WORLD_W = 1440;
     const WORLD_H = 540;
 
-    // Palette Definitions
     const SKIN_TONES = ['#FFE0BD', '#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#663B14'];
     const HAIR_COLORS = [
       { name: 'Blonde', hex: '#E6B800' },
@@ -397,7 +462,6 @@
     ];
     const CLOTHING_COLORS = ['#38bdf8', '#ec4899', '#facc15', '#4ade80', '#a855f7', '#fb923c', '#ffffff', '#111827'];
 
-    // State
     const player = {
       x: 720,
       y: 350,
@@ -426,13 +490,13 @@
     const mara = {
       x: 180,
       y: 270,
-      skinTone: SKIN_TONES[0], // Lightest pigment
+      skinTone: SKIN_TONES[0],
       hairColor: '#1A1A1A',
       hairStyle: 'longBangs',
       topType: 'blouse',
       bottomType: 'pants',
-      topColor: '#111827',  // Black blouse
-      bottomColor: '#111827', // Black pants
+      topColor: '#111827',
+      bottomColor: '#111827',
       shoeColor: '#111827',
       chatMsg: '',
       chatTimer: 0
@@ -447,7 +511,6 @@
     let nextNoteTime = 0;
     let stepCount = 0;
 
-    // Camera
     function getCameraViewport() {
       const zoom = zoomLevels[zoomIdx];
       const viewW = WORLD_W / zoom;
@@ -459,7 +522,6 @@
       return { camX, camY, viewW, viewH, zoom };
     }
 
-    // Modal Overlay Controls
     window.closeAllOverlays = function() {
       document.querySelectorAll('.modal-overlay').forEach(el => el.style.display = 'none');
     };
@@ -472,14 +534,12 @@
       if (!isVisible) el.style.display = 'block';
     };
 
-    // Shield all modal clicks from triggering movement on canvas
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
       overlay.addEventListener('click', (e) => e.stopPropagation());
     });
     document.querySelector('footer').addEventListener('click', (e) => e.stopPropagation());
     document.querySelector('header').addEventListener('click', (e) => e.stopPropagation());
 
-    // Gender Switcher synced across all menus
     window.setAvatarGender = function(g) {
       player.gender = g;
       if (g === 'male') {
@@ -504,7 +564,6 @@
       document.getElementById('gender-male-btn-a').classList.toggle('selected', !isFemale);
     }
 
-    // Input Handling for Movement
     canvas.addEventListener('click', (e) => {
       const anyOpen = Array.from(document.querySelectorAll('.modal-overlay')).some(el => el.style.display === 'block');
       if (anyOpen) {
@@ -520,7 +579,6 @@
       const worldX = camX + clickXNorm * viewW;
       const worldY = camY + clickYNorm * viewH;
 
-      // Mara Interaction Check
       const distMara = Math.hypot(worldX - mara.x, worldY - mara.y);
       if (distMara < 60) {
         mara.chatMsg = "Hey! Welcome to TARA Town Cafe!";
@@ -528,14 +586,12 @@
         return;
       }
 
-      // Constrain within walking floor boundaries
       player.targetX = Math.max(80, Math.min(WORLD_W - 80, worldX));
       player.targetY = Math.max(240, Math.min(WORLD_H - 40, worldY));
       player.danceMove = 'none';
     });
 
     function buildColorPalettes() {
-      // Skin
       const skinRow = document.getElementById('skin-palette');
       skinRow.innerHTML = '';
       SKIN_TONES.forEach(c => {
@@ -546,7 +602,6 @@
         skinRow.appendChild(d);
       });
 
-      // Hair
       const hairRow = document.getElementById('hair-palette');
       hairRow.innerHTML = '';
       HAIR_COLORS.forEach(h => {
@@ -558,7 +613,6 @@
         hairRow.appendChild(d);
       });
 
-      // Top Color
       const topRow = document.getElementById('top-palette');
       topRow.innerHTML = '';
       CLOTHING_COLORS.forEach(c => {
@@ -569,7 +623,6 @@
         topRow.appendChild(d);
       });
 
-      // Bottom Color
       const bottomRow = document.getElementById('bottom-palette');
       bottomRow.innerHTML = '';
       CLOTHING_COLORS.forEach(c => {
@@ -580,7 +633,6 @@
         bottomRow.appendChild(d);
       });
 
-      // Shoe Color
       const shoeRow = document.getElementById('shoe-palette');
       shoeRow.innerHTML = '';
       CLOTHING_COLORS.forEach(c => {
@@ -706,7 +758,7 @@
         mara.chatMsg = `Thank you for the ${name}!`;
         mara.chatTimer = 180;
       } else {
-        alert("Not enough coins!");
+        alert("Not enough coins! Check the Buy Coins shop.");
       }
       window.closeAllOverlays();
     };
@@ -739,7 +791,6 @@
       if (e.key === 'Enter') document.getElementById('chat-send-btn').click();
     });
 
-    // Procedural Lo-Fi Synthesizer
     document.getElementById('music-btn').onclick = () => {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       isPlayingMusic = !isPlayingMusic;
@@ -753,10 +804,10 @@
     function scheduleLoFiBeats() {
       if (!isPlayingMusic) return;
       const chords = [
-        [261.63, 329.63, 392.00, 493.88], // Cmaj7
-        [220.00, 261.63, 329.63, 392.00], // Am7
-        [174.61, 220.00, 261.63, 329.63], // Fmaj7
-        [196.00, 246.94, 293.66, 349.23]  // G7
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 349.23]
       ];
       while (nextNoteTime < audioCtx.currentTime + 0.3) {
         const chord = chords[Math.floor(stepCount / 4) % chords.length];
@@ -783,7 +834,6 @@
       } catch (err) {}
     }
 
-    // Render Characters
     function drawAvatar(c, x, y, char, isMara = false, tick = 0) {
       c.save();
       c.translate(x, y);
@@ -794,7 +844,6 @@
       let rightArmAngle = 0;
       let bodyBob = moving ? Math.abs(Math.sin(tick * 0.2)) * 3 : 0;
 
-      // Dancing Kinetics
       if (char.danceMove !== 'none' && !moving) {
         const dRate = (tick * 0.12) / danceSlowdown;
         if (char.danceMove === 'sideToSide') {
@@ -811,13 +860,12 @@
         }
       }
 
-      // Interaction Kinetics
       if (char.interactionTimer > 0) {
         const iProg = (180 - char.interactionTimer) / 180;
         if (char.interaction === 'highfive') {
-          rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2; // Realistic upward reach to shoulder
+          rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2;
         } else if (char.interaction === 'handshake') {
-          rightArmAngle = -0.5 + Math.sin(iProg * Math.PI * 10) * 0.18; // Downward waist reach
+          rightArmAngle = -0.5 + Math.sin(iProg * Math.PI * 10) * 0.18;
         } else if (char.interaction === 'fistbump') {
           rightArmAngle = -1.2 + Math.sin(iProg * Math.PI * 6) * 0.12;
         } else if (char.interaction === 'hug') {
@@ -828,26 +876,22 @@
 
       c.translate(0, -bodyBob);
 
-      // Back Hair (Female long styles)
       if (char.hairStyle === 'longBack' || char.hairStyle === 'longBangs') {
         c.fillStyle = char.hairColor;
         c.fillRect(-18, -62, 36, 42);
       }
 
-      // Shadow
       c.fillStyle = 'rgba(0,0,0,0.3)';
       c.beginPath();
       c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
       c.fill();
 
-      // Legs / Bottom Attire
       const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
       const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
 
       const isShorts = char.bottomType === 'shorts';
       const isPants = char.bottomType === 'jeans' || char.bottomType === 'pants' || char.bottomType === 'suitPants';
 
-      // Left Leg
       c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
       c.fillRect(-10, -20 + lLegOffset, 8, 20);
       if (isShorts) {
@@ -857,7 +901,6 @@
       c.fillStyle = char.shoeColor;
       c.fillRect(-12, -2 + lLegOffset, 10, 5);
 
-      // Right Leg
       c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
       c.fillRect(2, -20 + rLegOffset, 8, 20);
       if (isShorts) {
@@ -867,7 +910,6 @@
       c.fillStyle = char.shoeColor;
       c.fillRect(2, -2 + rLegOffset, 10, 5);
 
-      // Skirt / Dress Bottom
       if (char.topType === 'longDress' || char.topType === 'longSummerDress') {
         c.fillStyle = char.topColor;
         c.fillRect(-14, -28, 28, 26);
@@ -879,11 +921,9 @@
         c.fillRect(-13, -28, 26, 14);
       }
 
-      // Torso Base
       c.fillStyle = char.skinTone;
       c.fillRect(-12, -45, 24, 24);
 
-      // Top Attire
       c.fillStyle = char.topColor;
       if (char.topType === 'tshirt') {
         c.fillRect(-12, -45, 24, 20);
@@ -897,7 +937,6 @@
         c.fillRect(5, -45, 3, 7);
       }
 
-      // Left Arm (Shoulder anchored at x: -12, y: -42)
       c.save();
       c.translate(-12, -42);
       c.rotate(leftArmAngle + (moving ? -walkCycle * 0.4 : 0));
@@ -905,7 +944,7 @@
         c.fillStyle = char.topColor;
         c.fillRect(-4, 0, 6, 8);
         c.fillStyle = char.skinTone;
-        c.fillRect(-4, 8, 6, 14); // Forearms exposed in skin tone
+        c.fillRect(-4, 8, 6, 14);
       } else if (char.topType === 'longSummerDress' || char.topType === 'shortSummerDress') {
         c.fillStyle = char.skinTone;
         c.fillRect(-4, 0, 6, 22);
@@ -917,7 +956,6 @@
       }
       c.restore();
 
-      // Right Arm (Shoulder anchored at x: 12, y: -42)
       c.save();
       c.translate(12, -42);
       c.rotate(rightArmAngle + (moving ? walkCycle * 0.4 : 0));
@@ -937,16 +975,13 @@
       }
       c.restore();
 
-      // Head
       c.fillStyle = char.skinTone;
       c.fillRect(-10, -64, 20, 19);
 
-      // Eyes
       c.fillStyle = '#111827';
       c.fillRect(-6, -56, 3, 4);
       c.fillRect(3, -56, 3, 4);
 
-      // Hair Styles (Female & Male)
       c.fillStyle = char.hairColor;
       if (char.topType === 'hoodie') {
         c.fillStyle = char.topColor;
@@ -980,13 +1015,11 @@
         c.fillRect(-8, -71, 16, 4);
       }
 
-      // Nameplate
       c.font = 'bold 12px Courier New';
       c.textAlign = 'center';
       c.fillStyle = isMara ? '#38bdf8' : '#ec4899';
       c.fillText(isMara ? "Mara (Tara's Sister)" : "Player", 0, -82);
 
-      // Onomatopoeia Action Banner
       if (char.interactionTimer > 0) {
         c.fillStyle = '#facc15';
         c.font = 'bold 16px Courier New';
@@ -998,35 +1031,55 @@
         c.fillText(sound, 0, -100);
       }
 
-      // Gift Banner
       if (char.giftTimer > 0) {
         c.fillStyle = '#ec4899';
         c.font = 'bold 14px Courier New';
         c.fillText(char.giftMsg, 0, -120);
       }
 
-      // Chat Bubble
+      // 2X Scaled Chat Bubble with Text Filling Entire Box
       if (char.chatTimer > 0) {
-        c.font = 'bold 16px Courier New';
-        const msgW = c.measureText(char.chatMsg).width + 16;
+        c.font = 'bold 28px Courier New';
+        const textMetrics = c.measureText(char.chatMsg);
+        const textW = textMetrics.width;
+        const boxPadX = 14;
+        const bubbleW = textW + boxPadX * 2;
+        const bubbleH = 50;
+        const bubbleY = -170;
+
         c.fillStyle = 'rgba(17, 24, 39, 0.95)';
         c.strokeStyle = '#38bdf8';
-        c.lineWidth = 2;
-        c.strokeRect(-msgW / 2, -145, msgW, 26);
-        c.fillRect(-msgW / 2, -145, msgW, 26);
+        c.lineWidth = 3;
+        c.fillRect(-bubbleW / 2, bubbleY, bubbleW, bubbleH);
+        c.strokeRect(-bubbleW / 2, bubbleY, bubbleW, bubbleH);
+
+        c.fillStyle = 'rgba(17, 24, 39, 0.95)';
+        c.beginPath();
+        c.moveTo(-10, bubbleY + bubbleH);
+        c.lineTo(10, bubbleY + bubbleH);
+        c.lineTo(0, bubbleY + bubbleH + 10);
+        c.closePath();
+        c.fill();
+        c.beginPath();
+        c.moveTo(-10, bubbleY + bubbleH);
+        c.lineTo(0, bubbleY + bubbleH + 10);
+        c.lineTo(10, bubbleY + bubbleH);
+        c.stroke();
+
         c.fillStyle = '#ffffff';
-        c.fillText(char.chatMsg, 0, -127);
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(char.chatMsg, 0, bubbleY + bubbleH / 2);
+        c.textBaseline = 'alphabetic';
       }
 
       c.restore();
     }
 
-    // Main Game Loop
     let tick = 0;
     function loop() {
       tick++;
 
-      // Player Movement Interpolation
       const dx = player.targetX - player.x;
       const dy = player.targetY - player.y;
       const dist = Math.hypot(dx, dy);
@@ -1038,13 +1091,11 @@
         player.y = player.targetY;
       }
 
-      // Timer updates
       if (player.chatTimer > 0) player.chatTimer--;
       if (player.interactionTimer > 0) player.interactionTimer--;
       if (player.giftTimer > 0) player.giftTimer--;
       if (mara.chatTimer > 0) mara.chatTimer--;
 
-      // Render World with Zoom Clamping
       const { camX, camY, viewW, viewH, zoom } = getCameraViewport();
       ctx.clearRect(0, 0, WORLD_W, WORLD_H);
 
@@ -1052,11 +1103,9 @@
       ctx.scale(zoom, zoom);
       ctx.translate(-camX, -camY);
 
-      // Back Wall
       ctx.fillStyle = '#1e1b4b';
       ctx.fillRect(0, 0, WORLD_W, 200);
 
-      // Retro Neon Sign
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(WORLD_W / 2 - 250, 40, 500, 70);
       ctx.strokeStyle = '#ec4899';
@@ -1068,11 +1117,9 @@
       ctx.textAlign = 'center';
       ctx.fillText("★ TARA TOWN CAFE ★", WORLD_W / 2, 88);
 
-      // Floor
       ctx.fillStyle = '#312e81';
       ctx.fillRect(0, 200, WORLD_W, WORLD_H - 200);
 
-      // Dance Floor Grid (Right Third)
       const dfStartX = 980;
       const dfStartY = 240;
       const cols = 6;
@@ -1088,24 +1135,21 @@
         }
       }
 
-      // Spotlight Sweeps
       ctx.fillStyle = 'rgba(254, 240, 138, 0.12)';
       ctx.beginPath();
       ctx.arc(dfStartX + 170 + Math.sin(tick * 0.03) * 60, dfStartY + 110, 100, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cafe Counter & Bar (Left)
       ctx.fillStyle = '#475569';
       ctx.fillRect(80, 220, 240, 80);
       ctx.fillStyle = '#334155';
       ctx.fillRect(70, 215, 260, 15);
-      // Espresso Machine
+
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(100, 185, 45, 30);
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(115, 175, 15, 10);
 
-      // Render Mara & Player
       drawAvatar(ctx, mara.x, mara.y, mara, true, tick);
       drawAvatar(ctx, player.x, player.y, player, false, tick);
 
@@ -1114,7 +1158,6 @@
       requestAnimationFrame(loop);
     }
 
-    // Initialize UI and Palettes
     buildColorPalettes();
     syncGenderButtonStates();
     refreshWardrobeUI();

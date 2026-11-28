@@ -15,25 +15,54 @@
     html, body {
       width: 100%;
       height: 100%;
-      background-color: #0b0f19;
+      background-color: #030712;
       color: #f3f4f6;
       font-family: 'Courier New', Courier, monospace;
       overflow: hidden;
+    }
+    /* Orientation Warning for Mobile Devices */
+    #orient-lock {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0b0f19;
+      color: #38bdf8;
+      z-index: 9999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+    #orient-lock h2 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      color: #ec4899;
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #orient-lock { display: flex; }
+    }
+
+    #app-layout {
+      position: relative;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
     }
     header {
       background: #111827;
       border-bottom: 2px solid #374151;
-      padding: 6px 14px;
+      padding: 4px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
+      height: 38px;
       z-index: 20;
     }
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1rem;
       font-weight: 900;
       letter-spacing: 2px;
       color: #38bdf8;
@@ -48,21 +77,20 @@
       background: #1f2937;
       border: 1px solid #eab308;
       color: #facc15;
-      padding: 4px 8px;
+      padding: 2px 8px;
       border-radius: 4px;
       font-weight: bold;
-      font-size: 0.8rem;
-      white-space: nowrap;
+      font-size: 0.75rem;
     }
     .action-btn {
       background: #374151;
       color: #f9fafb;
       border: 1px solid #4b5563;
-      padding: 6px 10px;
+      padding: 4px 8px;
       border-radius: 4px;
       cursor: pointer;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: bold;
       transition: all 0.15s ease;
       white-space: nowrap;
@@ -71,32 +99,71 @@
       background: #4b5563;
       border-color: #38bdf8;
     }
-    .action-btn:active {
-      transform: translateY(1px);
-    }
     .action-btn.selected {
       background: #0284c7;
       border-color: #38bdf8;
-      color: #ffffff;
+      color: #fff;
     }
     .action-btn.gold {
       background: #854d0e;
       border-color: #eab308;
       color: #fef08a;
     }
-    .action-btn.gold:hover {
-      background: #a16207;
-      border-color: #fde047;
-    }
-    #game-container {
+
+    /* Main Viewport Workspace */
+    #workspace {
       position: relative;
       flex: 1;
-      width: 100%;
-      min-height: 0;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #030712;
+      overflow: hidden;
+      min-height: 0;
+    }
+    /* Side Dock Panels */
+    .side-dock {
+      background: rgba(17, 24, 39, 0.95);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 6px;
+      flex-shrink: 0;
+    }
+    #dock-left {
+      border-right: 2px solid #374151;
+      width: 110px;
+    }
+    #dock-right {
+      border-left: 2px solid #374151;
+      width: 110px;
+    }
+    .dock-btn {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #f3f4f6;
+      padding: 6px 4px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+    }
+    .dock-btn:hover {
+      border-color: #38bdf8;
+      background: #374151;
+    }
+    .dock-btn.active {
+      border-color: #ec4899;
+      background: #374151;
+      color: #38bdf8;
+    }
+
+    /* Canvas Virtual Realm */
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: #000;
       overflow: hidden;
     }
     canvas {
@@ -105,354 +172,442 @@
       object-fit: fill;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      cursor: crosshair;
       display: block;
+      cursor: crosshair;
     }
-    #instruction-card {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.92);
-      border: 2px solid #38bdf8;
-      color: #fff;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
-      z-index: 25;
-      text-align: center;
-      white-space: nowrap;
-    }
-    footer {
+
+    /* Ultra-Thin Bottom Chat Bar */
+    #bottom-bar {
       background: #111827;
       border-top: 2px solid #374151;
-      padding: 6px 12px;
+      padding: 4px 10px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
       align-items: center;
-      justify-content: space-between;
+      gap: 8px;
+      height: 36px;
       flex-shrink: 0;
-      position: relative;
       z-index: 30;
-    }
-    .footer-left {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .chat-container {
-      display: flex;
-      gap: 6px;
-      align-items: center;
     }
     .chat-input {
       background: #1f2937;
       border: 1px solid #4b5563;
       color: #fff;
-      padding: 5px 8px;
+      padding: 4px 8px;
       border-radius: 4px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       outline: none;
-      width: 220px;
+      flex: 1;
     }
-    .chat-input:focus {
-      border-color: #38bdf8;
-    }
-    .modal-overlay {
+    .chat-input:focus { border-color: #38bdf8; }
+
+    /* Flyout Drawers */
+    .flyout-drawer {
       position: absolute;
+      top: 0;
       bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
+      width: 280px;
       background: rgba(15, 23, 42, 0.98);
-      border-top: 3px solid #38bdf8;
-      max-height: 65vh;
-      overflow-y: auto;
-      padding: 14px 16px 20px 16px;
-      display: none;
       z-index: 100;
-      box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.9);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.85);
     }
-    .modal-header-bar {
+    #drawer-left {
+      left: 110px;
+      border-right: 2px solid #38bdf8;
+    }
+    #drawer-right {
+      right: 110px;
+      border-left: 2px solid #38bdf8;
+      width: 340px;
+    }
+    .drawer-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      grid-column: 1 / -1;
       border-bottom: 1px solid #334155;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-    }
-    .modal-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-    }
-    .modal-section-title {
-      font-size: 0.8rem;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
       font-weight: bold;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: 10px 0 4px 0;
-      grid-column: 1 / -1;
-    }
-    .menu-item-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 8px;
-      border-radius: 4px;
-      color: #f3f4f6;
-      font-family: inherit;
       font-size: 0.8rem;
-      cursor: pointer;
+      color: #38bdf8;
+    }
+
+    /* Modal Suites */
+    .modal-fullscreen {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.96);
+      z-index: 5000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      width: 95%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
+      padding: 16px;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+    }
+    .modal-title-bar {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 3px;
-      text-align: center;
-      text-decoration: none;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
     }
-    .menu-item-btn:hover {
-      border-color: #38bdf8;
-      background: #334155;
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+      overflow-x: auto;
     }
-    .menu-item-btn.selected {
-      border-color: #ec4899;
-      background: #334155;
+    .modal-tab-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.75rem;
       font-weight: bold;
-      box-shadow: 0 0 8px rgba(236, 72, 153, 0.4);
+      white-space: nowrap;
+    }
+    .modal-tab-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
     }
     .palette-row {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      grid-column: 1 / -1;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .color-swatch {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 4px;
       border: 2px solid #334155;
       cursor: pointer;
-      transition: transform 0.1s;
-    }
-    .color-swatch:hover {
-      transform: scale(1.1);
     }
     .color-swatch.active {
-      border-color: #ffffff;
+      border-color: #fff;
       transform: scale(1.15);
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
     }
-    .payment-card {
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .card-item {
       background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 12px;
+      border: 1px solid #334155;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
+      text-align: center;
+      cursor: pointer;
     }
-    .payment-title {
-      font-weight: bold;
-      font-size: 0.95rem;
+    .card-item:hover {
+      border-color: #38bdf8;
+      background: #334155;
+    }
+    .card-item.selected {
+      border-color: #ec4899;
+      background: #334155;
+      box-shadow: 0 0 8px rgba(236, 72, 153, 0.4);
+    }
+
+    /* Chat Log Terminal in Drawer */
+    #chat-log {
+      flex: 1;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 6px;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      max-height: calc(100vh - 120px);
     }
-    .payment-tag {
-      background: #0f172a;
-      border: 1px solid #334155;
-      padding: 4px 8px;
+    .log-line {
+      background: #1e293b;
+      padding: 4px 6px;
       border-radius: 4px;
+      border-left: 3px solid #38bdf8;
+      word-break: break-word;
+    }
+    .log-sender {
+      color: #38bdf8;
       font-weight: bold;
-      color: #facc15;
-      font-size: 0.85rem;
-      word-break: break-all;
+    }
+    .log-time {
+      color: #64748b;
+      font-size: 0.65rem;
+      margin-right: 4px;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand-title">TARA TOWN CAFE</div>
-    <div class="header-controls">
-      <div id="coin-display" class="coin-badge">💰 50 Coins</div>
-      <button id="music-btn" class="action-btn">🎵 Music: Off</button>
-      <button id="tempo-btn" class="action-btn">⏩ Tempo: 1x</button>
-    </div>
-  </header>
+  <!-- Forced Orientation Warning -->
+  <div id="orient-lock">
+    <h2>↻ PLEASE ROTATE DEVICE</h2>
+    <p>TARA Town Cafe is optimized for widescreen horizontal play. Rotate your phone sideways to enter!</p>
+  </div>
 
-  <div id="game-container">
-    <canvas id="cafeCanvas" width="1440" height="540"></canvas>
-    <div id="instruction-card">Click anywhere on floor to walk • Mara is at the counter</div>
+  <div id="app-layout">
+    <header>
+      <div class="brand-title">TARA TOWN CAFE</div>
+      <div class="header-controls">
+        <div id="coin-display" class="coin-badge">💰 50 Coins</div>
+        <button id="counter-guide-btn" class="action-btn gold" onclick="openMaraCounter('fitting')">Visit Mara's Counter ⚑</button>
+      </div>
+    </header>
 
-    <!-- Purchase Coins Overlay -->
-    <div id="purchase-menu" class="modal-overlay">
-      <div class="modal-header-bar">
-        <span style="font-weight: bold; color: #facc15;">💰 COIN SHOP (100 Coins = $5)</span>
-        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
-      </div>
-      <div style="margin-bottom: 12px; font-size: 0.85rem; color: #cbd5e1;">
-        Support TARA Town Cafe! Rate: <strong>100 Coins = $5.00 USD</strong>. Send payment via PayPal or Cash App with your username as the note:
-      </div>
-      <div class="modal-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
-        <div class="payment-card">
-          <div class="payment-title" style="color: #38bdf8;">🅿️ PayPal</div>
-          <div>Recipient Handle:</div>
-          <div class="payment-tag">@AaronVilla171</div>
-          <div style="font-size: 0.75rem; color: #94a3b8;">Direct link: paypal.me/AaronVilla171</div>
-          <a class="menu-item-btn" href="https://paypal.me/AaronVilla171" target="_blank" rel="noopener noreferrer" style="background: #0284c7; color: #fff; margin-top: 4px;">
-            Open PayPal ($5 / 100 Coins) ↗
-          </a>
+    <div id="workspace">
+      <!-- Left Dock: Actions & Runtime Tools -->
+      <aside class="side-dock" id="dock-left">
+        <button class="dock-btn" onclick="openLeftDrawer('dances')">🕺 Dances ▾</button>
+        <button class="dock-btn" id="btn-dance-tempo" onclick="toggleDanceSpeed()">🐢 Speed: 1x</button>
+        <button class="dock-btn" onclick="openLeftDrawer('interactions')">✋ Social ▾</button>
+        <button class="dock-btn" id="btn-zoom" onclick="cycleZoom()">🔍 Zoom: 1.0x</button>
+        <button class="dock-btn" id="btn-music" onclick="toggleLoFiMusic()">🎵 Music: Off</button>
+        <button class="dock-btn" id="btn-tempo" onclick="cycleMusicTempo()">⏩ Beats: 1x</button>
+      </aside>
+
+      <!-- Central Canvas Screen -->
+      <main id="canvas-container">
+        <canvas id="cafeCanvas" width="1440" height="540"></canvas>
+      </main>
+
+      <!-- Right Dock: Chat Terminal Drawer -->
+      <aside class="side-dock" id="dock-right">
+        <button class="dock-btn" id="btn-chat-toggle" onclick="toggleRightDrawer()">💬 Chat Log ▾</button>
+        <div style="font-size: 0.65rem; color: #94a3b8; text-align: center; margin-top: auto; padding: 4px;">
+          Tap avatars to inspect names
         </div>
-        <div class="payment-card">
-          <div class="payment-title" style="color: #4ade80;">💵 Cash App</div>
-          <div>Recipient Cashtag:</div>
-          <div class="payment-tag">$ajavi1979</div>
-          <div style="font-size: 0.75rem; color: #94a3b8;">Direct link: cash.app/$ajavi1979</div>
-          <a class="menu-item-btn" href="https://cash.app/$ajavi1979" target="_blank" rel="noopener noreferrer" style="background: #16a34a; color: #fff; margin-top: 4px;">
-            Open Cash App ($5 / 100 Coins) ↗
-          </a>
+      </aside>
+
+      <!-- Left Flyout Drawer -->
+      <div id="drawer-left" class="flyout-drawer">
+        <div class="drawer-header">
+          <span id="drawer-left-title">ACTIONS</span>
+          <button class="action-btn" onclick="closeAllDrawers()">✕</button>
+        </div>
+        <div id="drawer-left-content" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <!-- Right Flyout Drawer: Chat Log Terminal -->
+      <div id="drawer-right" class="flyout-drawer">
+        <div class="drawer-header">
+          <span>ROOM CHAT HISTORY</span>
+          <button class="action-btn" onclick="closeAllDrawers()">✕</button>
+        </div>
+        <div id="chat-log"></div>
+      </div>
+    </div>
+
+    <!-- Minimal Bottom Chat Bar -->
+    <footer id="bottom-bar">
+      <span id="bar-player-name" style="font-size: 0.75rem; color: #ec4899; font-weight: bold; white-space: nowrap;">Player:</span>
+      <input id="chat-text" class="chat-input" type="text" placeholder="Type a message (up to 105 chars)..." maxlength="105" />
+      <button id="chat-send-btn" class="action-btn" onclick="sendChatMessage()">Send</button>
+    </footer>
+  </div>
+
+  <!-- Game-Load Avatar Creation & Local Cache Suite -->
+  <div id="onboarding-modal" class="modal-fullscreen">
+    <div class="modal-box">
+      <div class="modal-title-bar">
+        <h3 style="color: #38bdf8;">CREATE YOUR AVATAR</h3>
+        <span style="font-size: 0.75rem; color: #94a3b8;">TARA Town Cafe • Profile Setup</span>
+      </div>
+
+      <!-- Preset Cache Loaders -->
+      <div style="background: #1e293b; padding: 8px; border-radius: 4px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: bold; color: #facc15;">Saved Slots:</span>
+        <div style="display: flex; gap: 6px;">
+          <button class="action-btn" onclick="loadCachedSlot(1)">Slot 1</button>
+          <button class="action-btn" onclick="loadCachedSlot(2)">Slot 2</button>
+          <button class="action-btn" onclick="loadCachedSlot(3)">Slot 3</button>
+          <button class="action-btn" style="border-color: #4ade80; color: #4ade80;" onclick="saveCurrentToSlot()">Save Slot</button>
         </div>
       </div>
-    </div>
 
-    <!-- Wardrobe Menu Overlay -->
-    <div id="wardrobe-menu" class="modal-overlay">
-      <div class="modal-header-bar">
-        <span style="font-weight: bold; color: #38bdf8;">WARDROBE & DYES</span>
-        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
-      </div>
-      <div class="modal-grid">
-        <div class="modal-section-title">Gender Style Switcher</div>
-        <div style="grid-column: 1 / -1; display: flex; gap: 8px;">
-          <button id="gender-female-btn-w" class="action-btn" onclick="setAvatarGender('female')">Female Styles</button>
-          <button id="gender-male-btn-w" class="action-btn" onclick="setAvatarGender('male')">Male Styles</button>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <!-- Live Sprite Preview -->
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 140px; background: #030712; border: 1px solid #334155; border-radius: 6px; padding: 10px;">
+          <canvas id="previewCanvas" width="120" height="150" style="width: 100px; height: 125px;"></canvas>
+          <span style="font-size: 0.7rem; color: #94a3b8; margin-top: 6px;">Live Preview</span>
         </div>
 
-        <div class="modal-section-title">Top / Shirt Color Dye</div>
-        <div id="top-palette" class="palette-row"></div>
+        <!-- Customization Configs -->
+        <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px;">
+          <div>
+            <label style="font-size: 0.75rem; font-weight: bold; color: #94a3b8;">Display Name:</label>
+            <input id="create-name-input" class="chat-input" type="text" maxlength="16" value="Player" style="width: 100%; margin-top: 2px;" oninput="updateCreateName(this.value)" />
+          </div>
 
-        <div class="modal-section-title">Bottom / Pants Color Dye</div>
-        <div id="bottom-palette" class="palette-row"></div>
+          <div style="display: flex; gap: 6px;">
+            <button id="cg-female" class="action-btn selected" onclick="setCreationGender('female')">Female Base</button>
+            <button id="cg-male" class="action-btn" onclick="setCreationGender('male')">Male Base</button>
+            <button id="cg-retro" class="action-btn gold" onclick="openMaraCounter('retro')">Select Vault Skin ▾</button>
+          </div>
 
-        <div class="modal-section-title">Shoe Color Dye</div>
-        <div id="shoe-palette" class="palette-row"></div>
+          <div>
+            <div style="font-size: 0.7rem; font-weight: bold; color: #94a3b8; margin-bottom: 2px;">Skin Pigment (6 Tones)</div>
+            <div id="create-skin-palette" class="palette-row"></div>
+          </div>
 
-        <div class="modal-section-title" id="tops-title">Tops & Shirts</div>
-        <div id="tops-container" style="grid-column: 1 / -1; display: contents;"></div>
+          <div>
+            <div style="font-size: 0.7rem; font-weight: bold; color: #94a3b8; margin-bottom: 2px;">Hair Colors</div>
+            <div id="create-hair-palette" class="palette-row"></div>
+          </div>
 
-        <div class="modal-section-title" id="bottoms-title">Bottoms & Pants</div>
-        <div id="bottoms-container" style="grid-column: 1 / -1; display: contents;"></div>
-      </div>
-    </div>
-
-    <!-- Avatar Customization Menu Overlay -->
-    <div id="builder-menu" class="modal-overlay">
-      <div class="modal-header-bar">
-        <span style="font-weight: bold; color: #38bdf8;">AVATAR CUSTOMIZATION</span>
-        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
-      </div>
-      <div class="modal-grid">
-        <div class="modal-section-title">Gender Option</div>
-        <div style="grid-column: 1 / -1; display: flex; gap: 8px;">
-          <button id="gender-female-btn-a" class="action-btn" onclick="setAvatarGender('female')">Female Avatar</button>
-          <button id="gender-male-btn-a" class="action-btn" onclick="setAvatarGender('male')">Male Avatar</button>
+          <div>
+            <div style="font-size: 0.7rem; font-weight: bold; color: #94a3b8; margin-bottom: 2px;">Hairstyles</div>
+            <div id="create-hairstyles-row" style="display: flex; gap: 4px; flex-wrap: wrap;"></div>
+          </div>
         </div>
-
-        <div class="modal-section-title">Skin Tones (6 Pigments)</div>
-        <div id="skin-palette" class="palette-row"></div>
-
-        <div class="modal-section-title">Hair Color Dyes</div>
-        <div id="hair-palette" class="palette-row"></div>
-
-        <div class="modal-section-title" id="hair-style-title">Hair Styles</div>
-        <div id="hair-styles-container" style="grid-column: 1 / -1; display: contents;"></div>
       </div>
+
+      <button class="action-btn" style="background: #0284c7; font-size: 0.9rem; padding: 10px; margin-top: 14px; border-color: #38bdf8;" onclick="completeOnboarding()">
+        Enter TARA Town Cafe ➔
+      </button>
     </div>
+  </div>
 
-    <!-- Interactions Menu Overlay -->
-    <div id="interactions-menu" class="modal-overlay">
-      <div class="modal-header-bar">
-        <span style="font-weight: bold; color: #38bdf8;">SOCIAL INTERACTIONS</span>
-        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
+  <!-- Mara's Host Counter Hub Modal -->
+  <div id="counter-modal" class="modal-fullscreen" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-title-bar">
+        <div>
+          <h3 style="color: #38bdf8;">MARA'S HOST COUNTER</h3>
+          <span style="font-size: 0.7rem; color: #cbd5e1;">Welcome to TARA Town Cafe services!</span>
+        </div>
+        <button class="action-btn" onclick="closeMaraCounter()">✕ Close</button>
       </div>
-      <div class="modal-grid">
-        <button class="menu-item-btn" onclick="triggerInteraction('highfive')">✋ High-Five<br><small>"slap"</small></button>
-        <button class="menu-item-btn" onclick="triggerInteraction('fistbump')">👊 Fist Bump<br><small>"bump"</small></button>
-        <button class="menu-item-btn" onclick="triggerInteraction('hug')">🫂 Warm Hug<br><small>"hmm"</small></button>
-        <button class="menu-item-btn" onclick="triggerInteraction('handshake')">🤝 Handshake<br><small>"uh-huh uh uh"</small></button>
-      </div>
-    </div>
 
-    <!-- Dance Menu Overlay -->
-    <div id="dance-menu" class="modal-overlay">
-      <div class="modal-header-bar">
-        <span style="font-weight: bold; color: #38bdf8;">DANCE FLOOR MOVES</span>
-        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" id="tab-btn-fitting" onclick="switchMaraTab('fitting')">Wardrobe & Fitting Room</button>
+        <button class="modal-tab-btn" id="tab-btn-gifts" onclick="switchMaraTab('gifts')">Treats & Gift Shop</button>
+        <button class="modal-tab-btn" id="tab-btn-retro" onclick="switchMaraTab('retro')">Retro Pop Culture Vault (51)</button>
+        <button class="modal-tab-btn" id="tab-btn-coins" onclick="switchMaraTab('coins')">Buy Coins</button>
       </div>
-      <div class="modal-grid">
-        <button class="menu-item-btn" onclick="setDanceMove('sideToSide')">🙌 Arms Up Side-to-Side</button>
-        <button class="menu-item-btn" onclick="setDanceMove('bounce')">🕺 Energetic Bounce</button>
-        <button class="menu-item-btn" onclick="setDanceMove('step')">💃 Two-Step Slide</button>
-        <button class="menu-item-btn" onclick="setDanceMove('none')">🛑 Stop Dancing</button>
-      </div>
-    </div>
 
-    <!-- Gifts Menu Overlay -->
-    <div id="gifts-menu" class="modal-overlay">
-      <div class="modal-header-bar">
-        <span style="font-weight: bold; color: #38bdf8;">CAFE TREATS & GIFTS</span>
-        <button class="action-btn" onclick="closeAllOverlays()">✕ Close</button>
+      <!-- Tab 1: Fitting Room -->
+      <div id="tab-fitting" class="tab-pane">
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <button id="mr-female-btn" class="action-btn" onclick="setAvatarGender('female')">Female Styles</button>
+          <button id="mr-male-btn" class="action-btn" onclick="setAvatarGender('male')">Male Styles</button>
+        </div>
+        <div style="font-size: 0.7rem; color: #94a3b8; margin: 4px 0;">Top Dye</div>
+        <div id="mr-top-palette" class="palette-row"></div>
+        <div style="font-size: 0.7rem; color: #94a3b8; margin: 4px 0;">Bottom Dye</div>
+        <div id="mr-bottom-palette" class="palette-row"></div>
+        <div style="font-size: 0.7rem; color: #94a3b8; margin: 4px 0;">Shoe Dye</div>
+        <div id="mr-shoe-palette" class="palette-row"></div>
+
+        <div style="font-size: 0.75rem; font-weight: bold; margin-top: 8px;">Tops & Outfits</div>
+        <div id="mr-tops-row" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;"></div>
+        <div style="font-size: 0.75rem; font-weight: bold;">Bottoms & Slacks</div>
+        <div id="mr-bottoms-row" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
       </div>
-      <div class="modal-grid">
-        <button class="menu-item-btn" onclick="sendGift('☕ Espresso', 0)">☕ Espresso<br><small>Free</small></button>
-        <button class="menu-item-btn" onclick="sendGift('🥐 Croissant', 0)">🥐 Croissant<br><small>Free</small></button>
-        <button class="menu-item-btn" onclick="sendGift('🍰 Layer Cake', 10)">🍰 Layer Cake<br><small>10 Coins</small></button>
-        <button class="menu-item-btn" onclick="sendGift('💐 Flowers', 25)">💐 Flowers<br><small>25 Coins</small></button>
-        <button class="menu-item-btn" onclick="sendGift('💎 Diamond', 50)">💎 Diamond<br><small>50 Coins</small></button>
+
+      <!-- Tab 2: Gifts Shop -->
+      <div id="tab-gifts" class="tab-pane" style="display: none;">
+        <div class="roster-grid">
+          <div class="card-item" onclick="purchaseGift('☕ Espresso', 0)">
+            <span style="font-size: 1.2rem;">☕</span>
+            <strong>Espresso</strong>
+            <small style="color: #4ade80;">Free</small>
+          </div>
+          <div class="card-item" onclick="purchaseGift('🥐 Croissant', 0)">
+            <span style="font-size: 1.2rem;">🥐</span>
+            <strong>Croissant</strong>
+            <small style="color: #4ade80;">Free</small>
+          </div>
+          <div class="card-item" onclick="purchaseGift('🍰 Layer Cake', 10)">
+            <span style="font-size: 1.2rem;">🍰</span>
+            <strong>Layer Cake</strong>
+            <small style="color: #facc15;">10 Coins</small>
+          </div>
+          <div class="card-item" onclick="purchaseGift('💐 Flowers', 25)">
+            <span style="font-size: 1.2rem;">💐</span>
+            <strong>Flowers</strong>
+            <small style="color: #facc15;">25 Coins</small>
+          </div>
+          <div class="card-item" onclick="purchaseGift('💎 Diamond', 50)">
+            <span style="font-size: 1.2rem;">💎</span>
+            <strong>Diamond</strong>
+            <small style="color: #facc15;">50 Coins</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Retro Pop Culture Vault (51 Homage Skins) -->
+      <div id="tab-retro" class="tab-pane" style="display: none;">
+        <div style="font-size: 0.75rem; color: #cbd5e1; margin-bottom: 8px;">
+          Unlock retro 80s & 90s homage skins (100 Coins each). Every cartoon features prominent female & hero archetypes!
+        </div>
+        <div class="roster-grid" id="retro-roster-grid"></div>
+      </div>
+
+      <!-- Tab 4: Coins Purchase -->
+      <div id="tab-coins" class="tab-pane" style="display: none;">
+        <div style="margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;">
+          Rate: <strong>100 Coins = $5.00 USD</strong>. Send payments with your username as note:
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+          <div style="background: #1e293b; padding: 12px; border-radius: 6px; border: 1px solid #475569;">
+            <div style="color: #38bdf8; font-weight: bold; margin-bottom: 4px;">🅿️ PayPal</div>
+            <div style="font-size: 0.75rem;">Account: @AaronVilla171</div>
+            <a class="action-btn" href="https://paypal.me/AaronVilla171" target="_blank" rel="noopener noreferrer" style="background: #0284c7; color: #fff; margin-top: 8px; display: inline-block;">
+              Pay via PayPal ↗
+            </a>
+          </div>
+          <div style="background: #1e293b; padding: 12px; border-radius: 6px; border: 1px solid #475569;">
+            <div style="color: #4ade80; font-weight: bold; margin-bottom: 4px;">💵 Cash App</div>
+            <div style="font-size: 0.75rem;">Cashtag: $ajavi1979</div>
+            <a class="action-btn" href="https://cash.app/$ajavi1979" target="_blank" rel="noopener noreferrer" style="background: #16a34a; color: #fff; margin-top: 8px; display: inline-block;">
+              Pay via Cash App ↗
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <footer>
-    <div class="footer-left">
-      <button id="btn-purchase" class="action-btn gold" onclick="toggleOverlay('purchase-menu')">💰 Buy Coins ▾</button>
-      <button id="btn-interactions" class="action-btn" onclick="toggleOverlay('interactions-menu')">Interactions ▾</button>
-      <button id="btn-dance" class="action-btn" onclick="toggleOverlay('dance-menu')">Dances ▾</button>
-      <button id="dance-speed-btn" class="action-btn">🐢 Dance: 1x</button>
-      <button id="btn-wardrobe" class="action-btn" onclick="toggleOverlay('wardrobe-menu')">Wardrobe ▾</button>
-      <button id="btn-builder" class="action-btn" onclick="toggleOverlay('builder-menu')">Avatar ▾</button>
-      <button id="btn-gifts" class="action-btn" onclick="toggleOverlay('gifts-menu')">Gifts ▾</button>
-      <button id="zoom-btn" class="action-btn">🔍 Zoom: 1.0x</button>
-    </div>
-    <div class="chat-container">
-      <input id="chat-text" class="chat-input" type="text" placeholder="Say something long..." maxlength="105" />
-      <button id="chat-send-btn" class="action-btn">Chat</button>
-    </div>
-  </footer>
-
   <script>
-    setTimeout(() => {
-      const banner = document.getElementById('instruction-card');
-      if (banner) {
-        banner.style.opacity = '0';
-        setTimeout(() => banner.remove(), 600);
-      }
-    }, 5000);
-
     const canvas = document.getElementById('cafeCanvas');
     const ctx = canvas.getContext('2d');
     const WORLD_W = 1440;
     const WORLD_H = 540;
 
+    // Palettes
     const SKIN_TONES = ['#FFE0BD', '#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#663B14'];
     const HAIR_COLORS = [
       { name: 'Blonde', hex: '#E6B800' },
@@ -462,7 +617,9 @@
     ];
     const CLOTHING_COLORS = ['#38bdf8', '#ec4899', '#facc15', '#4ade80', '#a855f7', '#fb923c', '#ffffff', '#111827'];
 
+    // State
     const player = {
+      name: 'Player',
       x: 720,
       y: 350,
       targetX: 720,
@@ -477,17 +634,18 @@
       topColor: '#ec4899',
       bottomColor: '#111827',
       shoeColor: '#ffffff',
+      retroSkinId: null,
       danceMove: 'none',
       coins: 50,
-      chatMsg: '',
-      chatTimer: 0,
-      interaction: null,
-      interactionTimer: 0,
+      nameRevealTimer: 0,
       giftMsg: '',
-      giftTimer: 0
+      giftTimer: 0,
+      interaction: null,
+      interactionTimer: 0
     };
 
     const mara = {
+      name: "Mara (Tara's Sister)",
       x: 180,
       y: 270,
       skinTone: SKIN_TONES[0],
@@ -498,10 +656,10 @@
       topColor: '#111827',
       bottomColor: '#111827',
       shoeColor: '#111827',
-      chatMsg: '',
-      chatTimer: 0
+      nameRevealTimer: 0
     };
 
+    let chatLogEntries = [];
     let zoomLevels = [1.0, 1.4, 1.8, 2.2];
     let zoomIdx = 0;
     let danceSlowdown = 1;
@@ -511,37 +669,119 @@
     let nextNoteTime = 0;
     let stepCount = 0;
 
-    function getCameraViewport() {
-      const zoom = zoomLevels[zoomIdx];
-      const viewW = WORLD_W / zoom;
-      const viewH = WORLD_H / zoom;
-      let camX = player.x - viewW / 2;
-      let camY = player.y - viewH / 2;
-      camX = Math.max(0, Math.min(WORLD_W - viewW, camX));
-      camY = Math.max(0, Math.min(WORLD_H - viewH, camY));
-      return { camX, camY, viewW, viewH, zoom };
-    }
+    // 51 Pop Culture Homage Roster (Guaranteed Female per Franchise + Gzilla)
+    const RETRO_ROSTER = [
+      // 1. Sentai Squad
+      { id: 'sentai_pink', name: 'Pterodactyl Pink', franchise: 'Morphin Squad', gender: 'female', top: '#ec4899', bot: '#ec4899', hat: 'cowl' },
+      { id: 'sentai_yellow', name: 'Saber Yellow', franchise: 'Morphin Squad', gender: 'female', top: '#facc15', bot: '#facc15', hat: 'helm' },
+      { id: 'sentai_red', name: 'Tyranno Red', franchise: 'Morphin Squad', gender: 'male', top: '#dc2626', bot: '#dc2626', hat: 'helm' },
+      { id: 'sentai_black', name: 'Mastodon Black', franchise: 'Morphin Squad', gender: 'male', top: '#111827', bot: '#111827', hat: 'helm' },
+      { id: 'sentai_green', name: 'Dragon Green', franchise: 'Morphin Squad', gender: 'male', top: '#16a34a', bot: '#16a34a', hat: 'shield' },
 
-    window.closeAllOverlays = function() {
-      document.querySelectorAll('.modal-overlay').forEach(el => el.style.display = 'none');
+      // 2. Sewer Mutants
+      { id: 'sewer_april', name: 'Broadcast Yellow Reporter', franchise: 'Sewer Mutants', gender: 'female', top: '#facc15', bot: '#facc15', hair: '#B03A2E', hairStyle: 'longBangs' },
+      { id: 'sewer_blue', name: 'Katana Blue Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#2563eb' },
+      { id: 'sewer_purple', name: 'Bo Staff Purple Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#9333ea' },
+      { id: 'sewer_orange', name: 'Nunchuk Orange Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#ea580c' },
+      { id: 'sewer_red', name: 'Sai Red Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#dc2626' },
+      { id: 'sewer_sensei', name: 'Splintered Sensei', franchise: 'Sewer Mutants', gender: 'male', skin: '#78350f', top: '#831843', bot: '#831843' },
+
+      // 3. Cyber Shifters
+      { id: 'mech_arcee', name: 'Pink Roadster Bot', franchise: 'Cyber Shifters', gender: 'female', top: '#f472b6', bot: '#f472b6', hat: 'fins' },
+      { id: 'mech_prime', name: 'Hauler Prime', franchise: 'Cyber Shifters', gender: 'male', top: '#dc2626', bot: '#2563eb', hat: 'antennae' },
+      { id: 'mech_beetle', name: 'Scout Beetle Bot', franchise: 'Cyber Shifters', gender: 'male', top: '#eab308', bot: '#eab308', hat: 'horns' },
+      { id: 'mech_megagun', name: 'Megagun Warlord', franchise: 'Cyber Shifters', gender: 'male', top: '#64748b', bot: '#334155', hat: 'cannon' },
+      { id: 'mech_seeker', name: 'Seeker Jet Commander', franchise: 'Cyber Shifters', gender: 'male', top: '#0284c7', bot: '#64748b', hat: 'cockpit' },
+      { id: 'mech_sound', name: 'Cassette Deck Master', franchise: 'Cyber Shifters', gender: 'male', top: '#1e3a8a', bot: '#1e3a8a', hat: 'deck' },
+
+      // 4. Cosmic Cats & Barbarians
+      { id: 'cosmic_cheetah', name: 'Cheetah Speedstress', franchise: 'Cosmic Barbarians', gender: 'female', skin: '#f97316', top: '#ea580c', bot: '#ea580c', hair: '#dc2626' },
+      { id: 'cosmic_falcon', name: 'Falcon Sorceress', franchise: 'Cosmic Barbarians', gender: 'female', top: '#38bdf8', bot: '#ffffff', hat: 'avian' },
+      { id: 'cosmic_lion', name: 'Lionheart Barbarian', franchise: 'Cosmic Barbarians', gender: 'male', top: '#2563eb', bot: '#2563eb', hair: '#b91c1c' },
+      { id: 'cosmic_panther', name: 'Panther Stalker', franchise: 'Cosmic Barbarians', gender: 'male', skin: '#475569', top: '#581c87', bot: '#581c87' },
+      { id: 'cosmic_mummy', name: 'Mummy Sorcerer', franchise: 'Cosmic Barbarians', gender: 'male', skin: '#dc2626', top: '#1e1b4b', bot: '#1e1b4b' },
+      { id: 'cosmic_heman', name: 'Power Prince', franchise: 'Cosmic Barbarians', gender: 'male', skin: '#FFE0BD', top: '#78350f', bot: '#78350f', hair: '#E6B800' },
+
+      // 5. Mutant Heroes
+      { id: 'mutant_storm', name: 'Weather Goddess', franchise: 'Mutant 90s', gender: 'female', skin: '#8D5524', top: '#ffffff', bot: '#ffffff', hair: '#ffffff', cape: '#ffffff' },
+      { id: 'mutant_jean', name: 'Telepathic Empress', franchise: 'Mutant 90s', gender: 'female', skin: '#FFE0BD', top: '#0284c7', bot: '#eab308', hair: '#dc2626' },
+      { id: 'mutant_rogue', name: 'Gambling Belle', franchise: 'Mutant 90s', gender: 'female', skin: '#FFE0BD', top: '#15803d', bot: '#eab308', hair: '#78350f' },
+      { id: 'mutant_wolverine', name: 'Feral Berserker', franchise: 'Mutant 90s', gender: 'male', top: '#eab308', bot: '#1d4ed8', hat: 'wings' },
+      { id: 'mutant_cyclops', name: 'Ruby Visor Captain', franchise: 'Mutant 90s', gender: 'male', top: '#1d4ed8', bot: '#1d4ed8', eyeMask: '#dc2626' },
+      { id: 'mutant_magneto', name: 'Magnetic Sovereign', franchise: 'Mutant 90s', gender: 'male', top: '#b91c1c', bot: '#b91c1c', hat: 'helm' },
+
+      // 6. City Vigilantes
+      { id: 'city_cat', name: 'Shadow Feline Burglar', franchise: 'City Vigilantes', gender: 'female', top: '#0f172a', bot: '#0f172a', hat: 'ears' },
+      { id: 'city_bat', name: 'Vigilante Bat', franchise: 'City Vigilantes', gender: 'male', top: '#334155', bot: '#1e293b', hat: 'cowl' },
+      { id: 'city_clown', name: 'Giggle Prince', franchise: 'City Vigilantes', gender: 'male', skin: '#ffffff', top: '#6b21a8', bot: '#6b21a8', hair: '#15803d' },
+      { id: 'city_gargoyle', name: 'Gargoyle Sentinel', franchise: 'City Vigilantes', gender: 'male', skin: '#64748b', top: '#78350f', bot: '#78350f' },
+      { id: 'city_sleuth', name: 'Inspector Cyber-Sleuth', franchise: 'City Vigilantes', gender: 'male', top: '#94a3b8', bot: '#94a3b8', hat: 'gadget' },
+
+      // 7. After-School Toons
+      { id: 'toon_gadget', name: 'Goggles Aviator Mouse', franchise: 'After-School Toons', gender: 'female', skin: '#fcd34d', top: '#a855f7', bot: '#a855f7', hair: '#eab308' },
+      { id: 'toon_darkwing', name: 'Terror of the Night', franchise: 'After-School Toons', gender: 'male', skin: '#ffffff', top: '#581c87', bot: '#581c87', hat: 'fedora' },
+      { id: 'toon_scrooge', name: 'Billionaire Adventurer', franchise: 'After-School Toons', gender: 'male', skin: '#ffffff', top: '#b91c1c', bot: '#b91c1c', hat: 'tophat' },
+      { id: 'toon_gumshoe', name: 'Chipmunk Gumshoe', franchise: 'After-School Toons', gender: 'male', skin: '#78350f', top: '#451a03', bot: '#451a03', hat: 'fedora' },
+      { id: 'toon_hawaii', name: 'Hawaiian Chipmunk', franchise: 'After-School Toons', gender: 'male', skin: '#78350f', top: '#dc2626', bot: '#dc2626' },
+      { id: 'toon_bluebomber', name: 'Blue Bomber Android', franchise: 'After-School Toons', gender: 'male', top: '#0284c7', bot: '#0369a1', hat: 'helm' },
+
+      // 8. Arcade Brawlers
+      { id: 'brawler_chunli', name: 'Lightning Kicker Interpol', franchise: 'Arcade Brawlers', gender: 'female', skin: '#FFE0BD', top: '#1d4ed8', bot: '#1d4ed8', hair: '#1A1A1A', hairStyle: 'beehive' },
+      { id: 'brawler_ryu', name: 'White Gi Champion', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#ffffff', hat: 'headband' },
+      { id: 'brawler_ken', name: 'Red Gi Rival', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#dc2626', bot: '#dc2626', hair: '#E6B800' },
+      { id: 'brawler_cop', name: 'Street Cop Brawler', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#1d4ed8' },
+      { id: 'brawler_raiden', name: 'Lightning Elder', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#ffffff', hat: 'straw' },
+
+      // 9. Space Legends
+      { id: 'space_samus', name: 'Exo-Armor Bounty Hunter', franchise: 'Space Legends', gender: 'female', top: '#ea580c', bot: '#dc2626', hat: 'visor' },
+      { id: 'space_fox', name: 'Wing Leader Pilot', franchise: 'Space Legends', gender: 'male', skin: '#b45309', top: '#15803d', bot: '#ffffff' },
+      { id: 'space_ghost', name: 'Ghost Elimination Buster', franchise: 'Space Legends', gender: 'male', top: '#ca8a04', bot: '#ca8a04' },
+      { id: 'space_demon', name: 'Demon Spirit Hunter', franchise: 'Space Legends', gender: 'male', skin: '#ffffff', top: '#111827', bot: '#111827', hair: '#ffffff' },
+
+      // 10. The 51st Avatar: Chibi Dino Legend
+      { id: 'kaiju_gzilla', name: 'Gzilla', franchise: 'Prehistoric Legends', isGzilla: true }
+    ];
+
+    // Local Storage Cache Management
+    function getCacheKey(slot) { return `tara_town_cache_slot_${slot}`; }
+
+    window.saveCurrentToSlot = function() {
+      const slot = prompt("Save to which slot? (1, 2, or 3):", "1");
+      if (!['1', '2', '3'].includes(slot)) return;
+      const data = {
+        name: player.name,
+        gender: player.gender,
+        skinTone: player.skinTone,
+        hairColor: player.hairColor,
+        hairStyle: player.hairStyle,
+        topType: player.topType,
+        bottomType: player.bottomType,
+        topColor: player.topColor,
+        bottomColor: player.bottomColor,
+        shoeColor: player.shoeColor,
+        retroSkinId: player.retroSkinId
+      };
+      localStorage.setItem(getCacheKey(slot), JSON.stringify(data));
+      alert(`Saved avatar configuration to Slot ${slot}!`);
     };
 
-    window.toggleOverlay = function(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const isVisible = el.style.display === 'block';
-      window.closeAllOverlays();
-      if (!isVisible) el.style.display = 'block';
+    window.loadCachedSlot = function(slot) {
+      const raw = localStorage.getItem(getCacheKey(slot));
+      if (!raw) { alert(`Slot ${slot} is empty!`); return; }
+      try {
+        const d = JSON.parse(raw);
+        Object.assign(player, d);
+        document.getElementById('create-name-input').value = player.name;
+        document.getElementById('bar-player-name').textContent = player.name + ':';
+        renderPreview();
+        syncGenderUI();
+      } catch (e) {}
     };
 
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.addEventListener('click', (e) => e.stopPropagation());
-    });
-    document.querySelector('footer').addEventListener('click', (e) => e.stopPropagation());
-    document.querySelector('header').addEventListener('click', (e) => e.stopPropagation());
-
-    window.setAvatarGender = function(g) {
+    // Onboarding Handling
+    window.setCreationGender = function(g) {
       player.gender = g;
+      player.retroSkinId = null;
       if (g === 'male') {
         player.topType = 'tshirt';
         player.bottomType = 'jeans';
@@ -551,257 +791,169 @@
         player.bottomType = 'none';
         player.hairStyle = 'beehive';
       }
-      syncGenderButtonStates();
-      refreshWardrobeUI();
-      refreshHairStylesUI();
+      syncGenderUI();
+      renderPreview();
     };
 
-    function syncGenderButtonStates() {
+    window.updateCreateName = function(val) {
+      player.name = val.trim() || 'Player';
+      document.getElementById('bar-player-name').textContent = player.name + ':';
+    };
+
+    function syncGenderUI() {
       const isFemale = player.gender === 'female';
-      document.getElementById('gender-female-btn-w').classList.toggle('selected', isFemale);
-      document.getElementById('gender-male-btn-w').classList.toggle('selected', !isFemale);
-      document.getElementById('gender-female-btn-a').classList.toggle('selected', isFemale);
-      document.getElementById('gender-male-btn-a').classList.toggle('selected', !isFemale);
+      document.getElementById('cg-female').classList.toggle('selected', isFemale);
+      document.getElementById('cg-male').classList.toggle('selected', !isFemale);
+      document.getElementById('mr-female-btn').classList.toggle('selected', isFemale);
+      document.getElementById('mr-male-btn').classList.toggle('selected', !isFemale);
+      buildHairstylesUI();
+      buildWardrobeUI();
     }
 
-    canvas.addEventListener('click', (e) => {
-      const anyOpen = Array.from(document.querySelectorAll('.modal-overlay')).some(el => el.style.display === 'block');
-      if (anyOpen) {
-        window.closeAllOverlays();
-        return;
+    window.completeOnboarding = function() {
+      document.getElementById('onboarding-modal').style.display = 'none';
+      postRoomMessage("System", `${player.name} entered the cafe.`);
+    };
+
+    // Flyout Drawers
+    window.closeAllDrawers = function() {
+      document.getElementById('drawer-left').style.display = 'none';
+      document.getElementById('drawer-right').style.display = 'none';
+    };
+
+    window.openLeftDrawer = function(type) {
+      const drawer = document.getElementById('drawer-left');
+      const title = document.getElementById('drawer-left-title');
+      const content = document.getElementById('drawer-left-content');
+      content.innerHTML = '';
+
+      if (type === 'dances') {
+        title.textContent = 'DANCE MOVES';
+        content.innerHTML = `
+          <button class="dock-btn" onclick="setDanceMove('sideToSide')">🙌 Arms Up Side-to-Side</button>
+          <button class="dock-btn" onclick="setDanceMove('step')">💃 Two-Step Slide</button>
+          <button class="dock-btn" onclick="setDanceMove('bounce')">🕺 Energetic Bounce</button>
+          <button class="dock-btn" onclick="setDanceMove('none')">🛑 Stop Dancing</button>
+        `;
+      } else if (type === 'interactions') {
+        title.textContent = 'SOCIAL GESTURES';
+        content.innerHTML = `
+          <button class="dock-btn" onclick="triggerInteraction('highfive')">✋ High-Five</button>
+          <button class="dock-btn" onclick="triggerInteraction('handshake')">🤝 Handshake</button>
+          <button class="dock-btn" onclick="triggerInteraction('fistbump')">👊 Fist Bump</button>
+          <button class="dock-btn" onclick="triggerInteraction('hug')">🫂 Warm Hug</button>
+        `;
       }
+      drawer.style.display = 'flex';
+      document.getElementById('drawer-right').style.display = 'none';
+    };
 
-      const rect = canvas.getBoundingClientRect();
-      const clickXNorm = (e.clientX - rect.left) / rect.width;
-      const clickYNorm = (e.clientY - rect.top) / rect.height;
-      const { camX, camY, viewW, viewH } = getCameraViewport();
+    window.toggleRightDrawer = function() {
+      const drawer = document.getElementById('drawer-right');
+      const isVis = drawer.style.display === 'flex';
+      window.closeAllDrawers();
+      if (!isVis) drawer.style.display = 'flex';
+    };
 
-      const worldX = camX + clickXNorm * viewW;
-      const worldY = camY + clickYNorm * viewH;
+    // Chat System
+    function postRoomMessage(sender, text) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      chatLogEntries.push({ sender, text, time: timeStr });
+      if (chatLogEntries.length > 50) chatLogEntries.shift();
 
-      const distMara = Math.hypot(worldX - mara.x, worldY - mara.y);
-      if (distMara < 60) {
-        mara.chatMsg = "Hey! Welcome to TARA Town Cafe! Take a look around or grab a seat!";
-        mara.chatTimer = 220;
-        return;
-      }
+      const log = document.getElementById('chat-log');
+      log.innerHTML = '';
+      chatLogEntries.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        div.innerHTML = `<span class="log-time">[${m.time}]</span> <span class="log-sender">${m.sender}:</span> ${m.text}`;
+        log.appendChild(div);
+      });
+      log.scrollTop = log.scrollHeight;
+    }
 
-      player.targetX = Math.max(80, Math.min(WORLD_W - 80, worldX));
-      player.targetY = Math.max(240, Math.min(WORLD_H - 40, worldY));
-      player.danceMove = 'none';
+    window.sendChatMessage = function() {
+      const input = document.getElementById('chat-text');
+      const val = input.value.trim();
+      if (!val) return;
+      postRoomMessage(player.name, val);
+      input.value = '';
+    };
+
+    document.getElementById('chat-text').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatMessage();
     });
 
-    function buildColorPalettes() {
-      const skinRow = document.getElementById('skin-palette');
-      skinRow.innerHTML = '';
-      SKIN_TONES.forEach(c => {
-        const d = document.createElement('div');
-        d.className = 'color-swatch' + (player.skinTone === c ? ' active' : '');
-        d.style.backgroundColor = c;
-        d.onclick = () => { player.skinTone = c; buildColorPalettes(); };
-        skinRow.appendChild(d);
-      });
-
-      const hairRow = document.getElementById('hair-palette');
-      hairRow.innerHTML = '';
-      HAIR_COLORS.forEach(h => {
-        const d = document.createElement('div');
-        d.className = 'color-swatch' + (player.hairColor === h.hex ? ' active' : '');
-        d.style.backgroundColor = h.hex;
-        d.title = h.name;
-        d.onclick = () => { player.hairColor = h.hex; buildColorPalettes(); };
-        hairRow.appendChild(d);
-      });
-
-      const topRow = document.getElementById('top-palette');
-      topRow.innerHTML = '';
-      CLOTHING_COLORS.forEach(c => {
-        const d = document.createElement('div');
-        d.className = 'color-swatch' + (player.topColor === c ? ' active' : '');
-        d.style.backgroundColor = c;
-        d.onclick = () => { player.topColor = c; buildColorPalettes(); };
-        topRow.appendChild(d);
-      });
-
-      const bottomRow = document.getElementById('bottom-palette');
-      bottomRow.innerHTML = '';
-      CLOTHING_COLORS.forEach(c => {
-        const d = document.createElement('div');
-        d.className = 'color-swatch' + (player.bottomColor === c ? ' active' : '');
-        d.style.backgroundColor = c;
-        d.onclick = () => { player.bottomColor = c; buildColorPalettes(); };
-        bottomRow.appendChild(d);
-      });
-
-      const shoeRow = document.getElementById('shoe-palette');
-      shoeRow.innerHTML = '';
-      CLOTHING_COLORS.forEach(c => {
-        const d = document.createElement('div');
-        d.className = 'color-swatch' + (player.shoeColor === c ? ' active' : '');
-        d.style.backgroundColor = c;
-        d.onclick = () => { player.shoeColor = c; buildColorPalettes(); };
-        shoeRow.appendChild(d);
-      });
-    }
-
-    function refreshWardrobeUI() {
-      const topsContainer = document.getElementById('tops-container');
-      const bottomsContainer = document.getElementById('bottoms-container');
-      topsContainer.innerHTML = '';
-      bottomsContainer.innerHTML = '';
-
-      if (player.gender === 'female') {
-        const femaleTops = [
-          { id: 'longDress', label: 'Long Dress' },
-          { id: 'shortDress', label: 'Short Dress' },
-          { id: 'longSummerDress', label: 'Long Summer Dress' },
-          { id: 'shortSummerDress', label: 'Short Summer Dress' },
-          { id: 'blouse', label: 'Blouse' }
-        ];
-        femaleTops.forEach(t => {
-          const btn = document.createElement('button');
-          btn.className = 'menu-item-btn' + (player.topType === t.id ? ' selected' : '');
-          btn.textContent = t.label;
-          btn.onclick = () => { player.topType = t.id; refreshWardrobeUI(); };
-          topsContainer.appendChild(btn);
-        });
-
-        const femaleBottoms = [
-          { id: 'skirt', label: 'Skirt' },
-          { id: 'pants', label: 'Pants' },
-          { id: 'none', label: 'None (With Dress)' }
-        ];
-        femaleBottoms.forEach(b => {
-          const btn = document.createElement('button');
-          btn.className = 'menu-item-btn' + (player.bottomType === b.id ? ' selected' : '');
-          btn.textContent = b.label;
-          btn.onclick = () => { player.bottomType = b.id; refreshWardrobeUI(); };
-          bottomsContainer.appendChild(btn);
-        });
-      } else {
-        const maleTops = [
-          { id: 'tshirt', label: 'T-Shirt (Exposed Forearms)' },
-          { id: 'hoodie', label: 'Hoodie (Over Head)' },
-          { id: 'suitJacket', label: 'Business Suit Top' }
-        ];
-        maleTops.forEach(t => {
-          const btn = document.createElement('button');
-          btn.className = 'menu-item-btn' + (player.topType === t.id ? ' selected' : '');
-          btn.textContent = t.label;
-          btn.onclick = () => { player.topType = t.id; refreshWardrobeUI(); };
-          topsContainer.appendChild(btn);
-        });
-
-        const maleBottoms = [
-          { id: 'jeans', label: 'Jeans' },
-          { id: 'shorts', label: 'Shorts (Exposed Shins)' },
-          { id: 'suitPants', label: 'Suit Slacks' }
-        ];
-        maleBottoms.forEach(b => {
-          const btn = document.createElement('button');
-          btn.className = 'menu-item-btn' + (player.bottomType === b.id ? ' selected' : '');
-          btn.textContent = b.label;
-          btn.onclick = () => { player.bottomType = b.id; refreshWardrobeUI(); };
-          bottomsContainer.appendChild(btn);
-        });
-      }
-    }
-
-    function refreshHairStylesUI() {
-      const container = document.getElementById('hair-styles-container');
-      container.innerHTML = '';
-      let styles = [];
-
-      if (player.gender === 'female') {
-        styles = [
-          { id: 'beehive', label: 'Beehive' },
-          { id: 'highPonytail', label: 'High Ponytail' },
-          { id: 'longBack', label: 'Long (Back-Flowing)' },
-          { id: 'longBangs', label: 'Long with Bangs' },
-          { id: 'shortCrop', label: 'Short Crop' }
-        ];
-      } else {
-        styles = [
-          { id: 'shortFade', label: 'Short Fade' },
-          { id: 'sidePart', label: 'Side Part' },
-          { id: 'buzzCut', label: 'Buzz Cut' },
-          { id: 'texturedCrop', label: 'Textured Crop' }
-        ];
-      }
-
-      styles.forEach(s => {
-        const btn = document.createElement('button');
-        btn.className = 'menu-item-btn' + (player.hairStyle === s.id ? ' selected' : '');
-        btn.textContent = s.label;
-        btn.onclick = () => { player.hairStyle = s.id; refreshHairStylesUI(); };
-        container.appendChild(btn);
-      });
-    }
-
-    window.triggerInteraction = (type) => {
-      player.interaction = type;
-      player.interactionTimer = 180;
-      window.closeAllOverlays();
+    // Mara Counter Modal
+    window.openMaraCounter = function(tab) {
+      document.getElementById('counter-modal').style.display = 'flex';
+      switchMaraTab(tab);
     };
 
-    window.setDanceMove = (move) => {
-      player.danceMove = move;
-      window.closeAllOverlays();
+    window.closeMaraCounter = function() {
+      document.getElementById('counter-modal').style.display = 'none';
     };
 
-    window.sendGift = (name, cost) => {
+    window.switchMaraTab = function(tab) {
+      ['fitting', 'gifts', 'retro', 'coins'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = (t === tab) ? 'block' : 'none';
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+      });
+    };
+
+    window.purchaseGift = function(name, cost) {
       if (player.coins >= cost) {
         player.coins -= cost;
         document.getElementById('coin-display').textContent = `💰 ${player.coins} Coins`;
         player.giftMsg = `Sent ${name}!`;
         player.giftTimer = 180;
-        mara.chatMsg = `Thank you so much for the ${name}!`;
-        mara.chatTimer = 200;
+        mara.nameRevealTimer = 180;
+        postRoomMessage("Mara", `Thank you so much for the ${name}!`);
       } else {
-        alert("Not enough coins! Check the Buy Coins shop.");
+        alert("Not enough coins! Check the Buy Coins tab.");
       }
-      window.closeAllOverlays();
+      closeMaraCounter();
     };
 
-    document.getElementById('zoom-btn').onclick = () => {
-      zoomIdx = (zoomIdx + 1) % zoomLevels.length;
-      document.getElementById('zoom-btn').textContent = `🔍 Zoom: ${zoomLevels[zoomIdx].toFixed(1)}x`;
+    // Runtime Controls
+    window.setDanceMove = function(m) {
+      player.danceMove = m;
+      closeAllDrawers();
     };
 
-    document.getElementById('dance-speed-btn').onclick = () => {
+    window.triggerInteraction = function(type) {
+      player.interaction = type;
+      player.interactionTimer = 180;
+      closeAllDrawers();
+    };
+
+    window.toggleDanceSpeed = function() {
       danceSlowdown = danceSlowdown === 1 ? 2 : 1;
-      document.getElementById('dance-speed-btn').textContent = `🐢 Dance: ${danceSlowdown === 1 ? '1x' : '2x Slow'}`;
+      document.getElementById('btn-dance-tempo').textContent = `🐢 Speed: ${danceSlowdown === 1 ? '1x' : '2x'}`;
     };
 
-    document.getElementById('tempo-btn').onclick = () => {
-      musicTempo = musicTempo === 1 ? 2 : (musicTempo === 2 ? 3 : 1);
-      document.getElementById('tempo-btn').textContent = `⏩ Tempo: ${musicTempo}x`;
+    window.cycleZoom = function() {
+      zoomIdx = (zoomIdx + 1) % zoomLevels.length;
+      document.getElementById('btn-zoom').textContent = `🔍 Zoom: ${zoomLevels[zoomIdx].toFixed(1)}x`;
     };
 
-    document.getElementById('chat-send-btn').onclick = () => {
-      const input = document.getElementById('chat-text');
-      if (input.value.trim() !== '') {
-        player.chatMsg = input.value.trim();
-        player.chatTimer = Math.max(240, input.value.trim().length * 6);
-        input.value = '';
-      }
-    };
-
-    document.getElementById('chat-text').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('chat-send-btn').click();
-    });
-
-    document.getElementById('music-btn').onclick = () => {
+    window.toggleLoFiMusic = function() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       isPlayingMusic = !isPlayingMusic;
-      document.getElementById('music-btn').textContent = `🎵 Music: ${isPlayingMusic ? 'On' : 'Off'}`;
+      document.getElementById('btn-music').textContent = `🎵 Music: ${isPlayingMusic ? 'On' : 'Off'}`;
       if (isPlayingMusic) {
         nextNoteTime = audioCtx.currentTime;
-        scheduleLoFiBeats();
+        scheduleBeats();
       }
     };
 
-    function scheduleLoFiBeats() {
+    window.cycleMusicTempo = function() {
+      musicTempo = musicTempo === 1 ? 2 : (musicTempo === 2 ? 3 : 1);
+      document.getElementById('btn-tempo').textContent = `⏩ Beats: ${musicTempo}x`;
+    };
+
+    function scheduleBeats() {
       if (!isPlayingMusic) return;
       const chords = [
         [261.63, 329.63, 392.00, 493.88],
@@ -816,7 +968,7 @@
         nextNoteTime += 0.5 / musicTempo;
         stepCount++;
       }
-      setTimeout(scheduleLoFiBeats, 100);
+      setTimeout(scheduleBeats, 100);
     }
 
     function playTone(freq, time, dur) {
@@ -831,32 +983,211 @@
         gain.connect(audioCtx.destination);
         osc.start(time);
         osc.stop(time + dur);
-      } catch (err) {}
+      } catch (e) {}
     }
 
-    // Helper: Wrap text into multiple lines within a max width constraint
-    function wrapTextLines(c, text, maxW) {
-      const words = text.split(' ');
-      const lines = [];
-      let currentLine = '';
+    // World Tap-to-Reveal Nameplate & Walking Kinetics
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickXNorm = (e.clientX - rect.left) / rect.width;
+      const clickYNorm = (e.clientY - rect.top) / rect.height;
+      const { camX, camY, viewW, viewH } = getCameraViewport();
 
-      for (let i = 0; i < words.length; i++) {
-        const word = words[i];
-        const testLine = currentLine ? currentLine + ' ' + word : word;
-        const testW = c.measureText(testLine).width;
+      const worldX = camX + clickXNorm * viewW;
+      const worldY = camY + clickYNorm * viewH;
 
-        if (testW > maxW && currentLine) {
-          lines.push(currentLine);
-          currentLine = word;
-        } else {
-          currentLine = testLine;
-        }
+      // Check Mara touch (opens counter or reveals name)
+      const distMara = Math.hypot(worldX - mara.x, worldY - mara.y);
+      if (distMara < 55) {
+        mara.nameRevealTimer = 180;
+        openMaraCounter('fitting');
+        return;
       }
-      if (currentLine) lines.push(currentLine);
-      return lines;
+
+      // Check Player touch (reveals name for 3 seconds)
+      const distPlayer = Math.hypot(worldX - player.x, worldY - player.y);
+      if (distPlayer < 45) {
+        player.nameRevealTimer = 180;
+        return;
+      }
+
+      // Otherwise walk
+      player.targetX = Math.max(80, Math.min(WORLD_W - 80, worldX));
+      player.targetY = Math.max(240, Math.min(WORLD_H - 40, worldY));
+      player.danceMove = 'none';
+      closeAllDrawers();
+    });
+
+    function getCameraViewport() {
+      const zoom = zoomLevels[zoomIdx];
+      const viewW = WORLD_W / zoom;
+      const viewH = WORLD_H / zoom;
+      let camX = player.x - viewW / 2;
+      let camY = player.y - viewH / 2;
+      camX = Math.max(0, Math.min(WORLD_W - viewW, camX));
+      camY = Math.max(0, Math.min(WORLD_H - viewH, camY));
+      return { camX, camY, viewW, viewH, zoom };
     }
 
-    function drawAvatar(c, x, y, char, isMara = false, tick = 0) {
+    // Palette and Menu Builders
+    function buildPalettes() {
+      // Skin
+      const cSkin = document.getElementById('create-skin-palette');
+      cSkin.innerHTML = '';
+      SKIN_TONES.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'color-swatch' + (player.skinTone === c ? ' active' : '');
+        d.style.backgroundColor = c;
+        d.onclick = () => { player.skinTone = c; buildPalettes(); renderPreview(); };
+        cSkin.appendChild(d);
+      });
+
+      // Hair
+      const cHair = document.getElementById('create-hair-palette');
+      cHair.innerHTML = '';
+      HAIR_COLORS.forEach(h => {
+        const d = document.createElement('div');
+        d.className = 'color-swatch' + (player.hairColor === h.hex ? ' active' : '');
+        d.style.backgroundColor = h.hex;
+        d.onclick = () => { player.hairColor = h.hex; buildPalettes(); renderPreview(); };
+        cHair.appendChild(d);
+      });
+
+      // Mara Fitting Room Dyes
+      const buildSwatches = (elemId, prop) => {
+        const row = document.getElementById(elemId);
+        row.innerHTML = '';
+        CLOTHING_COLORS.forEach(c => {
+          const d = document.createElement('div');
+          d.className = 'color-swatch' + (player[prop] === c ? ' active' : '');
+          d.style.backgroundColor = c;
+          d.onclick = () => { player[prop] = c; buildPalettes(); renderPreview(); };
+          row.appendChild(d);
+        });
+      };
+      buildSwatches('mr-top-palette', 'topColor');
+      buildSwatches('mr-bottom-palette', 'bottomColor');
+      buildSwatches('mr-shoe-palette', 'shoeColor');
+    }
+
+    function buildHairstylesUI() {
+      const container = document.getElementById('create-hairstyles-row');
+      container.innerHTML = '';
+      const styles = player.gender === 'female'
+        ? [
+            { id: 'beehive', label: 'Beehive' },
+            { id: 'highPonytail', label: 'High Ponytail' },
+            { id: 'longBack', label: 'Long Back' },
+            { id: 'longBangs', label: 'Long Bangs' },
+            { id: 'shortCrop', label: 'Short Crop' }
+          ]
+        : [
+            { id: 'shortFade', label: 'Short Fade' },
+            { id: 'sidePart', label: 'Side Part' },
+            { id: 'buzzCut', label: 'Buzz Cut' },
+            { id: 'texturedCrop', label: 'Textured Crop' }
+          ];
+
+      styles.forEach(s => {
+        const btn = document.createElement('button');
+        btn.className = 'action-btn' + (player.hairStyle === s.id ? ' selected' : '');
+        btn.textContent = s.label;
+        btn.onclick = () => { player.hairStyle = s.id; buildHairstylesUI(); renderPreview(); };
+        container.appendChild(btn);
+      });
+    }
+
+    function buildWardrobeUI() {
+      const tContainer = document.getElementById('mr-tops-row');
+      const bContainer = document.getElementById('mr-bottoms-row');
+      tContainer.innerHTML = '';
+      bContainer.innerHTML = '';
+
+      if (player.gender === 'female') {
+        const tops = [
+          { id: 'shortDress', label: 'Short Dress' },
+          { id: 'longDress', label: 'Long Dress' },
+          { id: 'blouse', label: 'Blouse' }
+        ];
+        tops.forEach(t => {
+          const btn = document.createElement('button');
+          btn.className = 'action-btn' + (player.topType === t.id ? ' selected' : '');
+          btn.textContent = t.label;
+          btn.onclick = () => { player.topType = t.id; buildWardrobeUI(); renderPreview(); };
+          tContainer.appendChild(btn);
+        });
+
+        const bottoms = [
+          { id: 'none', label: 'None (With Dress)' },
+          { id: 'skirt', label: 'Skirt' },
+          { id: 'pants', label: 'Pants' }
+        ];
+        bottoms.forEach(b => {
+          const btn = document.createElement('button');
+          btn.className = 'action-btn' + (player.bottomType === b.id ? ' selected' : '');
+          btn.textContent = b.label;
+          btn.onclick = () => { player.bottomType = b.id; buildWardrobeUI(); renderPreview(); };
+          bContainer.appendChild(btn);
+        });
+      } else {
+        const tops = [
+          { id: 'tshirt', label: 'T-Shirt' },
+          { id: 'hoodie', label: 'Hoodie' },
+          { id: 'suitJacket', label: 'Suit Top' }
+        ];
+        tops.forEach(t => {
+          const btn = document.createElement('button');
+          btn.className = 'action-btn' + (player.topType === t.id ? ' selected' : '');
+          btn.textContent = t.label;
+          btn.onclick = () => { player.topType = t.id; buildWardrobeUI(); renderPreview(); };
+          tContainer.appendChild(btn);
+        });
+
+        const bottoms = [
+          { id: 'jeans', label: 'Jeans' },
+          { id: 'shorts', label: 'Shorts' },
+          { id: 'suitPants', label: 'Suit Slacks' }
+        ];
+        bottoms.forEach(b => {
+          const btn = document.createElement('button');
+          btn.className = 'action-btn' + (player.bottomType === b.id ? ' selected' : '');
+          btn.textContent = b.label;
+          btn.onclick = () => { player.bottomType = b.id; buildWardrobeUI(); renderPreview(); };
+          bContainer.appendChild(btn);
+        });
+      }
+    }
+
+    function buildRetroVaultUI() {
+      const grid = document.getElementById('retro-roster-grid');
+      grid.innerHTML = '';
+      RETRO_ROSTER.forEach(char => {
+        const card = document.createElement('div');
+        card.className = 'card-item' + (player.retroSkinId === char.id ? ' selected' : '');
+        card.innerHTML = `
+          <strong>${char.name}</strong>
+          <small style="color: #38bdf8;">${char.franchise}</small>
+          <small style="color: #facc15;">100 Coins</small>
+        `;
+        card.onclick = () => {
+          if (player.coins >= 100) {
+            player.coins -= 100;
+            document.getElementById('coin-display').textContent = `💰 ${player.coins} Coins`;
+            player.retroSkinId = char.id;
+            buildRetroVaultUI();
+            renderPreview();
+            closeMaraCounter();
+            postRoomMessage("Mara", `You unlocked the ${char.name} skin!`);
+          } else {
+            alert("Need 100 Coins to unlock! Visit the Buy Coins tab.");
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // Character Rendering Engine (Humanoids + Gzilla)
+    function drawAvatarSprite(c, x, y, char, tick = 0) {
       c.save();
       c.translate(x, y);
 
@@ -868,18 +1199,16 @@
       let hipSway = 0;
       let danceLegShift = 0;
 
-      // Dancing Kinetics
+      // Dancing Mechanics
       if (char.danceMove !== 'none' && !moving) {
         const dRate = (tick * 0.12) / danceSlowdown;
         if (char.danceMove === 'sideToSide') {
-          // Arms up side-to-side with matching lateral leg shifts
           bodyBob = Math.abs(Math.sin(dRate * 2)) * 3;
           hipSway = Math.sin(dRate) * 5;
           danceLegShift = Math.sin(dRate) * 4;
           leftArmAngle = -2.4 + Math.sin(dRate) * 0.45;
           rightArmAngle = 2.4 + Math.sin(dRate) * 0.45;
         } else if (char.danceMove === 'step') {
-          // Two-step slide with leg side-to-side kinetics and lateral sway
           bodyBob = Math.abs(Math.sin(dRate * 2)) * 3;
           hipSway = Math.sin(dRate) * 5;
           danceLegShift = Math.sin(dRate) * 4;
@@ -892,249 +1221,224 @@
         }
       }
 
+      // Social Gestures
       if (char.interactionTimer > 0) {
         const iProg = (180 - char.interactionTimer) / 180;
-        if (char.interaction === 'highfive') {
-          rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2;
-        } else if (char.interaction === 'handshake') {
-          rightArmAngle = -0.5 + Math.sin(iProg * Math.PI * 10) * 0.18;
-        } else if (char.interaction === 'fistbump') {
-          rightArmAngle = -1.2 + Math.sin(iProg * Math.PI * 6) * 0.12;
-        } else if (char.interaction === 'hug') {
-          leftArmAngle = -0.9;
-          rightArmAngle = 0.9;
-        }
+        if (char.interaction === 'highfive') rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2;
+        else if (char.interaction === 'handshake') rightArmAngle = -0.5 + Math.sin(iProg * Math.PI * 10) * 0.18;
+        else if (char.interaction === 'fistbump') rightArmAngle = -1.2 + Math.sin(iProg * Math.PI * 6) * 0.12;
+        else if (char.interaction === 'hug') { leftArmAngle = -0.9; rightArmAngle = 0.9; }
       }
 
       c.translate(hipSway, -bodyBob);
 
-      if (char.hairStyle === 'longBack' || char.hairStyle === 'longBangs') {
-        c.fillStyle = char.hairColor;
-        c.fillRect(-18, -62, 36, 42);
-      }
+      // Render Chibi Dino Gzilla
+      if (char.retroSkinId === 'kaiju_gzilla') {
+        // Shadow
+        c.fillStyle = 'rgba(0,0,0,0.3)';
+        c.beginPath();
+        c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
+        c.fill();
 
-      c.fillStyle = 'rgba(0,0,0,0.3)';
-      c.beginPath();
-      c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
-      c.fill();
+        // Stubby Tail with wagging kinetics
+        const tailWag = Math.sin(tick * 0.25) * 5;
+        c.fillStyle = '#166534';
+        c.fillRect(-22 + tailWag, -22, 12, 10);
+        c.fillStyle = '#334155';
+        c.fillRect(-20 + tailWag, -26, 4, 4);
 
-      const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
-      const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
-      const lLegXShift = (!moving && danceLegShift !== 0) ? -danceLegShift : 0;
-      const rLegXShift = (!moving && danceLegShift !== 0) ? danceLegShift : 0;
+        // Legs
+        c.fillStyle = '#15803d';
+        c.fillRect(-10, -14, 8, 14);
+        c.fillRect(2, -14, 8, 14);
 
-      const isShorts = char.bottomType === 'shorts';
-      const isPants = char.bottomType === 'jeans' || char.bottomType === 'pants' || char.bottomType === 'suitPants';
+        // Rounded Body
+        c.fillStyle = '#16a34a';
+        c.fillRect(-12, -38, 24, 26);
+        // Mint belly plate
+        c.fillStyle = '#86efac';
+        c.fillRect(-6, -34, 12, 18);
 
-      // Left Leg
-      c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
-      c.fillRect(-10 + lLegXShift, -20 + lLegOffset, 8, 20);
-      if (isShorts) {
-        c.fillStyle = char.bottomColor;
-        c.fillRect(-10 + lLegXShift, -20 + lLegOffset, 8, 9);
-      }
-      c.fillStyle = char.shoeColor;
-      c.fillRect(-12 + lLegXShift, -2 + lLegOffset, 10, 5);
+        // Dorsal Spine Spikes
+        c.fillStyle = '#334155';
+        c.fillRect(-14, -38, 3, 5);
+        c.fillRect(-14, -30, 3, 5);
 
-      // Right Leg
-      c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
-      c.fillRect(2 + rLegXShift, -20 + rLegOffset, 8, 20);
-      if (isShorts) {
-        c.fillStyle = char.bottomColor;
-        c.fillRect(2 + rLegXShift, -20 + rLegOffset, 8, 9);
-      }
-      c.fillStyle = char.shoeColor;
-      c.fillRect(2 + rLegXShift, -2 + rLegOffset, 10, 5);
+        // Oversized Chibi Head
+        c.fillStyle = '#16a34a';
+        c.fillRect(-14, -56, 28, 20);
+        // Big Dark Eyes
+        c.fillStyle = '#0f172a';
+        c.fillRect(-8, -50, 4, 6);
+        c.fillRect(4, -50, 4, 6);
+        // Snout
+        c.fillStyle = '#15803d';
+        c.fillRect(-4, -44, 8, 5);
 
-      // Skirt / Dress Bottom
-      if (char.topType === 'longDress' || char.topType === 'longSummerDress') {
-        c.fillStyle = char.topColor;
-        c.fillRect(-14, -28, 28, 26);
-      } else if (char.topType === 'shortDress' || char.topType === 'shortSummerDress') {
-        c.fillStyle = char.topColor;
-        c.fillRect(-13, -28, 26, 16);
-      } else if (char.bottomType === 'skirt') {
-        c.fillStyle = char.bottomColor;
-        c.fillRect(-13, -28, 26, 14);
-      }
+        // Tiny Arms
+        c.fillStyle = '#15803d';
+        c.fillRect(-12, -32 + Math.sin(tick * 0.2) * 2, 6, 6);
+        c.fillRect(6, -32 - Math.sin(tick * 0.2) * 2, 6, 6);
 
-      // Torso Base
-      c.fillStyle = char.skinTone;
-      c.fillRect(-12, -45, 24, 24);
-
-      // Top Attire
-      c.fillStyle = char.topColor;
-      if (char.gender === 'male') {
-        c.fillRect(-12, -46, 24, 26);
       } else {
-        if (char.topType === 'blouse') {
-          c.fillRect(-12, -45, 24, 25);
-        } else if (char.topType.includes('SummerDress')) {
-          c.fillRect(-10, -38, 20, 14);
-          c.fillRect(-8, -45, 3, 7);
-          c.fillRect(5, -45, 3, 7);
+        // Standard Humanoid & Parody Characters
+        // Back Hair
+        if (char.hairStyle === 'longBack' || char.hairStyle === 'longBangs') {
+          c.fillStyle = char.hairColor;
+          c.fillRect(-18, -62, 36, 42);
         }
-      }
 
-      // Left Arm
-      c.save();
-      c.translate(-12, -42);
-      c.rotate(leftArmAngle + (moving ? -walkCycle * 0.4 : 0));
-      if (char.topType === 'tshirt') {
+        // Shadow
+        c.fillStyle = 'rgba(0,0,0,0.3)';
+        c.beginPath();
+        c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Legs & Pants
+        const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
+        const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
+        const lLegXShift = (!moving && danceLegShift !== 0) ? -danceLegShift : 0;
+        const rLegXShift = (!moving && danceLegShift !== 0) ? danceLegShift : 0;
+
+        const isShorts = char.bottomType === 'shorts';
+        const isPants = char.bottomType === 'jeans' || char.bottomType === 'pants' || char.bottomType === 'suitPants';
+
+        c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
+        c.fillRect(-10 + lLegXShift, -20 + lLegOffset, 8, 20);
+        if (isShorts) {
+          c.fillStyle = char.bottomColor;
+          c.fillRect(-10 + lLegXShift, -20 + lLegOffset, 8, 9);
+        }
+        c.fillStyle = char.shoeColor;
+        c.fillRect(-12 + lLegXShift, -2 + lLegOffset, 10, 5);
+
+        c.fillStyle = isShorts ? char.skinTone : (isPants ? char.bottomColor : char.skinTone);
+        c.fillRect(2 + rLegXShift, -20 + rLegOffset, 8, 20);
+        if (isShorts) {
+          c.fillStyle = char.bottomColor;
+          c.fillRect(2 + rLegXShift, -20 + rLegOffset, 8, 9);
+        }
+        c.fillStyle = char.shoeColor;
+        c.fillRect(2 + rLegXShift, -2 + rLegOffset, 10, 5);
+
+        // Skirts / Dresses
+        if (char.topType === 'longDress') {
+          c.fillStyle = char.topColor;
+          c.fillRect(-14, -28, 28, 26);
+        } else if (char.topType === 'shortDress') {
+          c.fillStyle = char.topColor;
+          c.fillRect(-13, -28, 26, 16);
+        } else if (char.bottomType === 'skirt') {
+          c.fillStyle = char.bottomColor;
+          c.fillRect(-13, -28, 26, 14);
+        }
+
+        // Torso Base & Tops
+        c.fillStyle = char.skinTone;
+        c.fillRect(-12, -45, 24, 24);
+
         c.fillStyle = char.topColor;
-        c.fillRect(-4, 0, 6, 8);
-        c.fillStyle = char.skinTone;
-        c.fillRect(-4, 8, 6, 14);
-      } else if (char.topType === 'longSummerDress' || char.topType === 'shortSummerDress') {
-        c.fillStyle = char.skinTone;
-        c.fillRect(-4, 0, 6, 22);
-      } else {
+        if (char.gender === 'male') {
+          c.fillRect(-12, -46, 24, 26); // Closes midriff gap
+        } else {
+          c.fillRect(-12, -45, 24, 25);
+        }
+
+        // Arms
+        c.save();
+        c.translate(-12, -42);
+        c.rotate(leftArmAngle + (moving ? -walkCycle * 0.4 : 0));
         c.fillStyle = char.topColor;
         c.fillRect(-4, 0, 6, 16);
         c.fillStyle = char.skinTone;
         c.fillRect(-4, 16, 6, 6);
-      }
-      c.restore();
+        c.restore();
 
-      // Right Arm
-      c.save();
-      c.translate(12, -42);
-      c.rotate(rightArmAngle + (moving ? walkCycle * 0.4 : 0));
-      if (char.topType === 'tshirt') {
-        c.fillStyle = char.topColor;
-        c.fillRect(-2, 0, 6, 8);
-        c.fillStyle = char.skinTone;
-        c.fillRect(-2, 8, 6, 14);
-      } else if (char.topType === 'longSummerDress' || char.topType === 'shortSummerDress') {
-        c.fillStyle = char.skinTone;
-        c.fillRect(-2, 0, 6, 22);
-      } else {
+        c.save();
+        c.translate(12, -42);
+        c.rotate(rightArmAngle + (moving ? walkCycle * 0.4 : 0));
         c.fillStyle = char.topColor;
         c.fillRect(-2, 0, 6, 16);
         c.fillStyle = char.skinTone;
         c.fillRect(-2, 16, 6, 6);
-      }
-      c.restore();
+        c.restore();
 
-      c.fillStyle = char.skinTone;
-      c.fillRect(-10, -64, 20, 19);
+        // Head & Hair
+        c.fillStyle = char.skinTone;
+        c.fillRect(-10, -64, 20, 19);
 
-      c.fillStyle = '#111827';
-      c.fillRect(-6, -56, 3, 4);
-      c.fillRect(3, -56, 3, 4);
+        c.fillStyle = '#111827';
+        c.fillRect(-6, -56, 3, 4);
+        c.fillRect(3, -56, 3, 4);
 
-      c.fillStyle = char.hairColor;
-      if (char.topType === 'hoodie') {
-        c.fillStyle = char.topColor;
-        c.fillRect(-12, -67, 24, 6);
-        c.fillRect(-13, -64, 4, 18);
-        c.fillRect(9, -64, 4, 18);
-      } else if (char.hairStyle === 'beehive') {
-        c.fillRect(-12, -78, 24, 16);
-        c.fillRect(-11, -66, 22, 6);
-      } else if (char.hairStyle === 'highPonytail') {
-        c.fillRect(-11, -66, 22, 6);
-        c.fillRect(-16, -74, 10, 12);
-        c.fillRect(-18, -66, 6, 14);
-      } else if (char.hairStyle === 'longBangs') {
-        c.fillRect(-11, -66, 22, 8);
-        c.fillRect(-12, -58, 4, 10);
-        c.fillRect(8, -58, 4, 10);
-      } else if (char.hairStyle === 'shortCrop') {
-        c.fillRect(-11, -66, 22, 6);
-        c.fillRect(-11, -62, 3, 6);
-      } else if (char.hairStyle === 'shortFade') {
-        c.fillRect(-11, -67, 22, 6);
-        c.fillRect(-11, -64, 2, 8);
-      } else if (char.hairStyle === 'sidePart') {
-        c.fillRect(-11, -68, 22, 7);
-        c.fillRect(-12, -64, 5, 8);
-      } else if (char.hairStyle === 'buzzCut') {
-        c.fillRect(-11, -66, 22, 3);
-      } else if (char.hairStyle === 'texturedCrop') {
-        c.fillRect(-11, -68, 22, 7);
-        c.fillRect(-8, -71, 16, 4);
+        c.fillStyle = char.hairColor;
+        if (char.hairStyle === 'beehive') {
+          c.fillRect(-12, -78, 24, 16);
+          c.fillRect(-11, -66, 22, 6);
+        } else if (char.hairStyle === 'highPonytail') {
+          c.fillRect(-11, -66, 22, 6);
+          c.fillRect(-16, -74, 10, 12);
+        } else if (char.hairStyle === 'longBangs') {
+          c.fillRect(-11, -66, 22, 8);
+          c.fillRect(-12, -58, 4, 10);
+          c.fillRect(8, -58, 4, 10);
+        } else if (char.hairStyle === 'shortCrop' || char.hairStyle === 'shortFade') {
+          c.fillRect(-11, -67, 22, 6);
+        } else if (char.hairStyle === 'sidePart') {
+          c.fillRect(-11, -68, 22, 7);
+          c.fillRect(-12, -64, 5, 8);
+        } else if (char.hairStyle === 'buzzCut') {
+          c.fillRect(-11, -66, 22, 3);
+        } else if (char.hairStyle === 'texturedCrop') {
+          c.fillRect(-11, -68, 22, 7);
+        }
       }
 
-      c.font = 'bold 12px Courier New';
-      c.textAlign = 'center';
-      c.fillStyle = isMara ? '#38bdf8' : '#ec4899';
-      c.fillText(isMara ? "Mara (Tara's Sister)" : "Player", 0, -82);
+      // Tap-To-Reveal Nameplates (Displays for 3 seconds)
+      if (char.nameRevealTimer > 0) {
+        c.font = 'bold 12px Courier New';
+        c.textAlign = 'center';
+        c.fillStyle = (char === mara) ? '#38bdf8' : '#ec4899';
+        c.fillText(char.name, 0, -84);
+      }
 
+      // Social Onomatopoeia Action Banner
       if (char.interactionTimer > 0) {
         c.fillStyle = '#facc15';
         c.font = 'bold 16px Courier New';
         let sound = '';
         if (char.interaction === 'highfive') sound = '* SLAP! *';
-        if (char.interaction === 'handshake') sound = '* uh-huh uh uh *';
-        if (char.interaction === 'fistbump') sound = '* BUMP! *';
-        if (char.interaction === 'hug') sound = '* hmm... *';
+        else if (char.interaction === 'handshake') sound = '* uh-huh uh uh *';
+        else if (char.interaction === 'fistbump') sound = '* BUMP! *';
+        else if (char.interaction === 'hug') sound = '* hmm... *';
         c.fillText(sound, 0, -100);
       }
 
+      // Gift Banner
       if (char.giftTimer > 0) {
         c.fillStyle = '#ec4899';
         c.font = 'bold 14px Courier New';
-        c.fillText(char.giftMsg, 0, -120);
-      }
-
-      // Dynamic Multiline Chat Bubble Supporting 100+ Characters
-      if (char.chatTimer > 0) {
-        c.font = 'bold 22px Courier New';
-        const maxBubbleW = 340;
-        const lines = wrapTextLines(c, char.chatMsg, maxBubbleW - 32);
-        const lineHeight = 28;
-        const padX = 16;
-        const padY = 12;
-
-        let widestLine = 0;
-        for (let l of lines) {
-          const w = c.measureText(l).width;
-          if (w > widestLine) widestLine = w;
-        }
-
-        const bubbleW = widestLine + padX * 2;
-        const bubbleH = lines.length * lineHeight + padY * 2;
-        const bubbleY = -120 - bubbleH;
-
-        c.fillStyle = 'rgba(17, 24, 39, 0.95)';
-        c.strokeStyle = '#38bdf8';
-        c.lineWidth = 3;
-        c.fillRect(-bubbleW / 2, bubbleY, bubbleW, bubbleH);
-        c.strokeRect(-bubbleW / 2, bubbleY, bubbleW, bubbleH);
-
-        // Speech bubble triangular pointer
-        c.fillStyle = 'rgba(17, 24, 39, 0.95)';
-        c.beginPath();
-        c.moveTo(-10, bubbleY + bubbleH);
-        c.lineTo(10, bubbleY + bubbleH);
-        c.lineTo(0, bubbleY + bubbleH + 10);
-        c.closePath();
-        c.fill();
-        c.beginPath();
-        c.moveTo(-10, bubbleY + bubbleH);
-        c.lineTo(0, bubbleY + bubbleH + 10);
-        c.lineTo(10, bubbleY + bubbleH);
-        c.stroke();
-
-        // Render each wrapped line centered
-        c.fillStyle = '#ffffff';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        for (let i = 0; i < lines.length; i++) {
-          const lineY = bubbleY + padY + i * lineHeight + lineHeight / 2;
-          c.fillText(lines[i], 0, lineY);
-        }
-        c.textBaseline = 'alphabetic';
+        c.fillText(char.giftMsg, 0, -118);
       }
 
       c.restore();
     }
 
+    // Live Preview Rendering for Onboarding
+    function renderPreview() {
+      const pCanvas = document.getElementById('previewCanvas');
+      const pCtx = pCanvas.getContext('2d');
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      const dummyChar = { ...player, targetX: 60, targetY: 130, x: 60, y: 130, nameRevealTimer: 0, interactionTimer: 0, giftTimer: 0 };
+      drawAvatarSprite(pCtx, 60, 130, dummyChar, 0);
+    }
+
+    // Main Game Loop
     let tick = 0;
     function loop() {
       tick++;
 
+      // Player Movement
       const dx = player.targetX - player.x;
       const dy = player.targetY - player.y;
       const dist = Math.hypot(dx, dy);
@@ -1146,11 +1450,13 @@
         player.y = player.targetY;
       }
 
-      if (player.chatTimer > 0) player.chatTimer--;
-      if (player.interactionTimer > 0) player.interactionTimer--;
+      // Timers
+      if (player.nameRevealTimer > 0) player.nameRevealTimer--;
+      if (mara.nameRevealTimer > 0) mara.nameRevealTimer--;
       if (player.giftTimer > 0) player.giftTimer--;
-      if (mara.chatTimer > 0) mara.chatTimer--;
+      if (player.interactionTimer > 0) player.interactionTimer--;
 
+      // Drawing World with Zoom Camera
       const { camX, camY, viewW, viewH, zoom } = getCameraViewport();
       ctx.clearRect(0, 0, WORLD_W, WORLD_H);
 
@@ -1158,9 +1464,11 @@
       ctx.scale(zoom, zoom);
       ctx.translate(-camX, -camY);
 
+      // Back Wall
       ctx.fillStyle = '#1e1b4b';
       ctx.fillRect(0, 0, WORLD_W, 200);
 
+      // Retro Neon Sign
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(WORLD_W / 2 - 250, 40, 500, 70);
       ctx.strokeStyle = '#ec4899';
@@ -1172,9 +1480,11 @@
       ctx.textAlign = 'center';
       ctx.fillText("★ TARA TOWN CAFE ★", WORLD_W / 2, 88);
 
+      // Floor
       ctx.fillStyle = '#312e81';
       ctx.fillRect(0, 200, WORLD_W, WORLD_H - 200);
 
+      // Dance Floor Grid (Right Third)
       const dfStartX = 980;
       const dfStartY = 240;
       const cols = 6;
@@ -1190,33 +1500,48 @@
         }
       }
 
+      // Spotlight Sweeps
       ctx.fillStyle = 'rgba(254, 240, 138, 0.12)';
       ctx.beginPath();
       ctx.arc(dfStartX + 170 + Math.sin(tick * 0.03) * 60, dfStartY + 110, 100, 0, Math.PI * 2);
       ctx.fill();
 
+      // Cafe Counter & Mara (Left)
       ctx.fillStyle = '#475569';
       ctx.fillRect(80, 220, 240, 80);
       ctx.fillStyle = '#334155';
       ctx.fillRect(70, 215, 260, 15);
-
+      // Espresso Machine
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(100, 185, 45, 30);
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(115, 175, 15, 10);
 
-      drawAvatar(ctx, mara.x, mara.y, mara, true, tick);
-      drawAvatar(ctx, player.x, player.y, player, false, tick);
+      // Mara Counter Attendant Overhead Indicator
+      const distToMara = Math.hypot(player.x - mara.x, player.y - mara.y);
+      if (distToMara < 75) {
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 12px Courier New';
+        ctx.textAlign = 'center';
+        ctx.fillText("[ Click Mara for Cafe Services ]", mara.x, mara.y - 95);
+      }
+
+      // Render Characters
+      drawAvatarSprite(ctx, mara.x, mara.y, mara, tick);
+      drawAvatarSprite(ctx, player.x, player.y, player, tick);
 
       ctx.restore();
 
       requestAnimationFrame(loop);
     }
 
-    buildColorPalettes();
-    syncGenderButtonStates();
-    refreshWardrobeUI();
-    refreshHairStylesUI();
+    // Initialize Systems
+    buildPalettes();
+    syncGenderUI();
+    buildHairstylesUI();
+    buildWardrobeUI();
+    buildRetroVaultUI();
+    renderPreview();
     requestAnimationFrame(loop);
   </script>
 </body>

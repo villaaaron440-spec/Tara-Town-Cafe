@@ -20,7 +20,6 @@
       font-family: 'Courier New', Courier, monospace;
       overflow: hidden;
     }
-    /* Orientation Warning for Mobile Devices */
     #orient-lock {
       display: none;
       position: fixed;
@@ -110,7 +109,6 @@
       color: #fef08a;
     }
 
-    /* Main Viewport Workspace */
     #workspace {
       position: relative;
       flex: 1;
@@ -118,7 +116,6 @@
       overflow: hidden;
       min-height: 0;
     }
-    /* Side Dock Panels */
     .side-dock {
       background: rgba(17, 24, 39, 0.95);
       z-index: 40;
@@ -158,7 +155,6 @@
       color: #38bdf8;
     }
 
-    /* Canvas Virtual Realm */
     #canvas-container {
       position: relative;
       flex: 1;
@@ -176,7 +172,6 @@
       cursor: crosshair;
     }
 
-    /* Ultra-Thin Bottom Chat Bar */
     #bottom-bar {
       background: #111827;
       border-top: 2px solid #374151;
@@ -201,12 +196,10 @@
     }
     .chat-input:focus { border-color: #38bdf8; }
 
-    /* Flyout Drawers */
     .flyout-drawer {
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 280px;
       background: rgba(15, 23, 42, 0.98);
       z-index: 100;
       padding: 12px;
@@ -219,11 +212,12 @@
     #drawer-left {
       left: 110px;
       border-right: 2px solid #38bdf8;
+      width: 280px;
     }
     #drawer-right {
       right: 110px;
       border-left: 2px solid #38bdf8;
-      width: 340px;
+      width: 360px;
     }
     .drawer-header {
       display: flex;
@@ -237,7 +231,6 @@
       color: #38bdf8;
     }
 
-    /* Modal Suites */
     .modal-fullscreen {
       position: fixed;
       inset: 0;
@@ -342,7 +335,6 @@
       box-shadow: 0 0 8px rgba(236, 72, 153, 0.4);
     }
 
-    /* Chat Log Terminal in Drawer */
     #chat-log {
       flex: 1;
       display: flex;
@@ -351,13 +343,23 @@
       overflow-y: auto;
       font-size: 0.75rem;
       max-height: calc(100vh - 120px);
+      padding-right: 4px;
     }
     .log-line {
       background: #1e293b;
-      padding: 4px 6px;
+      padding: 6px 8px;
       border-radius: 4px;
       border-left: 3px solid #38bdf8;
       word-break: break-word;
+      line-height: 1.3;
+    }
+    .log-line.system {
+      border-left-color: #facc15;
+      background: #1c1917;
+      color: #fef08a;
+    }
+    .log-line.mara {
+      border-left-color: #ec4899;
     }
     .log-sender {
       color: #38bdf8;
@@ -368,11 +370,29 @@
       font-size: 0.65rem;
       margin-right: 4px;
     }
+
+    .name-status-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-left: 6px;
+    }
+    .name-status-badge.available {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid #22c55e;
+    }
+    .name-status-badge.taken {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid #ef4444;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Forced Orientation Warning -->
   <div id="orient-lock">
     <h2>↻ PLEASE ROTATE DEVICE</h2>
     <p>TARA Town Cafe is optimized for widescreen horizontal play. Rotate your phone sideways to enter!</p>
@@ -383,12 +403,11 @@
       <div class="brand-title">TARA TOWN CAFE</div>
       <div class="header-controls">
         <div id="coin-display" class="coin-badge">💰 50 Coins</div>
-        <button id="counter-guide-btn" class="action-btn gold" onclick="openMaraCounter('fitting')">Visit Mara's Counter ⚑</button>
+        <button id="counter-guide-btn" class="action-btn gold" onclick="openMaraCounter('gifts')">Visit Mara's Counter ⚑</button>
       </div>
     </header>
 
     <div id="workspace">
-      <!-- Left Dock: Actions & Runtime Tools -->
       <aside class="side-dock" id="dock-left">
         <button class="dock-btn" onclick="openLeftDrawer('dances')">🕺 Dances ▾</button>
         <button class="dock-btn" id="btn-dance-tempo" onclick="toggleDanceSpeed()">🐢 Speed: 1x</button>
@@ -398,12 +417,10 @@
         <button class="dock-btn" id="btn-tempo" onclick="cycleMusicTempo()">⏩ Beats: 1x</button>
       </aside>
 
-      <!-- Central Canvas Screen -->
       <main id="canvas-container">
         <canvas id="cafeCanvas" width="1440" height="540"></canvas>
       </main>
 
-      <!-- Right Dock: Chat Terminal Drawer -->
       <aside class="side-dock" id="dock-right">
         <button class="dock-btn" id="btn-chat-toggle" onclick="toggleRightDrawer()">💬 Chat Log ▾</button>
         <div style="font-size: 0.65rem; color: #94a3b8; text-align: center; margin-top: auto; padding: 4px;">
@@ -411,7 +428,6 @@
         </div>
       </aside>
 
-      <!-- Left Flyout Drawer -->
       <div id="drawer-left" class="flyout-drawer">
         <div class="drawer-header">
           <span id="drawer-left-title">ACTIONS</span>
@@ -420,7 +436,6 @@
         <div id="drawer-left-content" style="display: flex; flex-direction: column; gap: 8px;"></div>
       </div>
 
-      <!-- Right Flyout Drawer: Chat Log Terminal -->
       <div id="drawer-right" class="flyout-drawer">
         <div class="drawer-header">
           <span>ROOM CHAT HISTORY</span>
@@ -430,7 +445,6 @@
       </div>
     </div>
 
-    <!-- Minimal Bottom Chat Bar -->
     <footer id="bottom-bar">
       <span id="bar-player-name" style="font-size: 0.75rem; color: #ec4899; font-weight: bold; white-space: nowrap;">Player:</span>
       <input id="chat-text" class="chat-input" type="text" placeholder="Type a message (up to 105 chars)..." maxlength="105" />
@@ -438,7 +452,7 @@
     </footer>
   </div>
 
-  <!-- Game-Load Avatar Creation & Local Cache Suite -->
+  <!-- Game-Load Avatar Creation Screen with Live Name Availability -->
   <div id="onboarding-modal" class="modal-fullscreen">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -446,7 +460,6 @@
         <span style="font-size: 0.75rem; color: #94a3b8;">TARA Town Cafe • Profile Setup</span>
       </div>
 
-      <!-- Preset Cache Loaders -->
       <div style="background: #1e293b; padding: 8px; border-radius: 4px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
         <span style="font-size: 0.75rem; font-weight: bold; color: #facc15;">Saved Slots:</span>
         <div style="display: flex; gap: 6px;">
@@ -458,23 +471,24 @@
       </div>
 
       <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-        <!-- Live Sprite Preview -->
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 140px; background: #030712; border: 1px solid #334155; border-radius: 6px; padding: 10px;">
           <canvas id="previewCanvas" width="120" height="150" style="width: 100px; height: 125px;"></canvas>
           <span style="font-size: 0.7rem; color: #94a3b8; margin-top: 6px;">Live Preview</span>
         </div>
 
-        <!-- Customization Configs -->
         <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px;">
           <div>
-            <label style="font-size: 0.75rem; font-weight: bold; color: #94a3b8;">Display Name:</label>
-            <input id="create-name-input" class="chat-input" type="text" maxlength="16" value="Player" style="width: 100%; margin-top: 2px;" oninput="updateCreateName(this.value)" />
+            <div style="display: flex; align-items: center; margin-bottom: 3px;">
+              <label style="font-size: 0.75rem; font-weight: bold; color: #94a3b8;">Display Name:</label>
+              <span id="name-status-indicator" class="name-status-badge available">✓ Available</span>
+            </div>
+            <input id="create-name-input" class="chat-input" type="text" maxlength="16" value="Player" style="width: 100%;" oninput="handleNameInput(this.value)" />
+            <small id="name-hint-text" style="font-size: 0.65rem; color: #64748b; margin-top: 2px; display: block;">Letters, numbers, and spaces (2-16 chars). Names matching NPCs are reserved.</small>
           </div>
 
           <div style="display: flex; gap: 6px;">
             <button id="cg-female" class="action-btn selected" onclick="setCreationGender('female')">Female Base</button>
             <button id="cg-male" class="action-btn" onclick="setCreationGender('male')">Male Base</button>
-            <button id="cg-retro" class="action-btn gold" onclick="openMaraCounter('retro')">Select Vault Skin ▾</button>
           </div>
 
           <div>
@@ -491,16 +505,22 @@
             <div style="font-size: 0.7rem; font-weight: bold; color: #94a3b8; margin-bottom: 2px;">Hairstyles</div>
             <div id="create-hairstyles-row" style="display: flex; gap: 4px; flex-wrap: wrap;"></div>
           </div>
+
+          <div>
+            <div style="font-size: 0.7rem; font-weight: bold; color: #94a3b8; margin-bottom: 2px;">Starting Outfit Top & Bottom Color</div>
+            <div id="create-top-palette" class="palette-row"></div>
+            <div id="create-bot-palette" class="palette-row"></div>
+          </div>
         </div>
       </div>
 
-      <button class="action-btn" style="background: #0284c7; font-size: 0.9rem; padding: 10px; margin-top: 14px; border-color: #38bdf8;" onclick="completeOnboarding()">
+      <button id="enter-cafe-btn" class="action-btn" style="background: #0284c7; font-size: 0.9rem; padding: 10px; margin-top: 14px; border-color: #38bdf8;" onclick="completeOnboarding()">
         Enter TARA Town Cafe ➔
       </button>
     </div>
   </div>
 
-  <!-- Mara's Host Counter Hub Modal -->
+  <!-- Mara's Counter: Treats & Gifts, Retro Vault, and Buy Coins Only -->
   <div id="counter-modal" class="modal-fullscreen" style="display: none;">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -512,33 +532,13 @@
       </div>
 
       <div class="modal-tabs">
-        <button class="modal-tab-btn active" id="tab-btn-fitting" onclick="switchMaraTab('fitting')">Wardrobe & Fitting Room</button>
-        <button class="modal-tab-btn" id="tab-btn-gifts" onclick="switchMaraTab('gifts')">Treats & Gift Shop</button>
+        <button class="modal-tab-btn active" id="tab-btn-gifts" onclick="switchMaraTab('gifts')">Treats & Gift Shop</button>
         <button class="modal-tab-btn" id="tab-btn-retro" onclick="switchMaraTab('retro')">Retro Pop Culture Vault (51)</button>
         <button class="modal-tab-btn" id="tab-btn-coins" onclick="switchMaraTab('coins')">Buy Coins</button>
       </div>
 
-      <!-- Tab 1: Fitting Room -->
-      <div id="tab-fitting" class="tab-pane">
-        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-          <button id="mr-female-btn" class="action-btn" onclick="setAvatarGender('female')">Female Styles</button>
-          <button id="mr-male-btn" class="action-btn" onclick="setAvatarGender('male')">Male Styles</button>
-        </div>
-        <div style="font-size: 0.7rem; color: #94a3b8; margin: 4px 0;">Top Dye</div>
-        <div id="mr-top-palette" class="palette-row"></div>
-        <div style="font-size: 0.7rem; color: #94a3b8; margin: 4px 0;">Bottom Dye</div>
-        <div id="mr-bottom-palette" class="palette-row"></div>
-        <div style="font-size: 0.7rem; color: #94a3b8; margin: 4px 0;">Shoe Dye</div>
-        <div id="mr-shoe-palette" class="palette-row"></div>
-
-        <div style="font-size: 0.75rem; font-weight: bold; margin-top: 8px;">Tops & Outfits</div>
-        <div id="mr-tops-row" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;"></div>
-        <div style="font-size: 0.75rem; font-weight: bold;">Bottoms & Slacks</div>
-        <div id="mr-bottoms-row" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
-      </div>
-
-      <!-- Tab 2: Gifts Shop -->
-      <div id="tab-gifts" class="tab-pane" style="display: none;">
+      <!-- Tab 1: Treats & Gifts -->
+      <div id="tab-gifts" class="tab-pane">
         <div class="roster-grid">
           <div class="card-item" onclick="purchaseGift('☕ Espresso', 0)">
             <span style="font-size: 1.2rem;">☕</span>
@@ -568,15 +568,15 @@
         </div>
       </div>
 
-      <!-- Tab 3: Retro Pop Culture Vault (51 Homage Skins) -->
+      <!-- Tab 2: Retro Pop Culture Vault -->
       <div id="tab-retro" class="tab-pane" style="display: none;">
         <div style="font-size: 0.75rem; color: #cbd5e1; margin-bottom: 8px;">
-          Unlock retro 80s & 90s homage skins (100 Coins each). Every cartoon features prominent female & hero archetypes!
+          Unlock retro 80s & 90s homage skins (100 Coins each). Includes female hero archetypes and Gzilla!
         </div>
         <div class="roster-grid" id="retro-roster-grid"></div>
       </div>
 
-      <!-- Tab 4: Coins Purchase -->
+      <!-- Tab 3: Buy Coins -->
       <div id="tab-coins" class="tab-pane" style="display: none;">
         <div style="margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;">
           Rate: <strong>100 Coins = $5.00 USD</strong>. Send payments with your username as note:
@@ -607,7 +607,6 @@
     const WORLD_W = 1440;
     const WORLD_H = 540;
 
-    // Palettes
     const SKIN_TONES = ['#FFE0BD', '#F1C27D', '#E0AC69', '#C68642', '#8D5524', '#663B14'];
     const HAIR_COLORS = [
       { name: 'Blonde', hex: '#E6B800' },
@@ -617,7 +616,13 @@
     ];
     const CLOTHING_COLORS = ['#38bdf8', '#ec4899', '#facc15', '#4ade80', '#a855f7', '#fb923c', '#ffffff', '#111827'];
 
-    // State
+    const RESERVED_NAMES = [
+      'mara', 'tara', 'host', 'admin', 'system', 'moderator',
+      'server', 'cafe', 'tara town cafe', 'marahost', 'staff'
+    ];
+
+    let isNameValidAndAvailable = true;
+
     const player = {
       name: 'Player',
       x: 720,
@@ -669,80 +674,59 @@
     let nextNoteTime = 0;
     let stepCount = 0;
 
-    // 51 Pop Culture Homage Roster (Guaranteed Female per Franchise + Gzilla)
     const RETRO_ROSTER = [
-      // 1. Sentai Squad
-      { id: 'sentai_pink', name: 'Pterodactyl Pink', franchise: 'Morphin Squad', gender: 'female', top: '#ec4899', bot: '#ec4899', hat: 'cowl' },
-      { id: 'sentai_yellow', name: 'Saber Yellow', franchise: 'Morphin Squad', gender: 'female', top: '#facc15', bot: '#facc15', hat: 'helm' },
-      { id: 'sentai_red', name: 'Tyranno Red', franchise: 'Morphin Squad', gender: 'male', top: '#dc2626', bot: '#dc2626', hat: 'helm' },
-      { id: 'sentai_black', name: 'Mastodon Black', franchise: 'Morphin Squad', gender: 'male', top: '#111827', bot: '#111827', hat: 'helm' },
-      { id: 'sentai_green', name: 'Dragon Green', franchise: 'Morphin Squad', gender: 'male', top: '#16a34a', bot: '#16a34a', hat: 'shield' },
-
-      // 2. Sewer Mutants
+      { id: 'sentai_pink', name: 'Pterodactyl Pink', franchise: 'Morphin Squad', gender: 'female', top: '#ec4899', bot: '#ec4899' },
+      { id: 'sentai_yellow', name: 'Saber Yellow', franchise: 'Morphin Squad', gender: 'female', top: '#facc15', bot: '#facc15' },
+      { id: 'sentai_red', name: 'Tyranno Red', franchise: 'Morphin Squad', gender: 'male', top: '#dc2626', bot: '#dc2626' },
+      { id: 'sentai_black', name: 'Mastodon Black', franchise: 'Morphin Squad', gender: 'male', top: '#111827', bot: '#111827' },
+      { id: 'sentai_green', name: 'Dragon Green', franchise: 'Morphin Squad', gender: 'male', top: '#16a34a', bot: '#16a34a' },
       { id: 'sewer_april', name: 'Broadcast Yellow Reporter', franchise: 'Sewer Mutants', gender: 'female', top: '#facc15', bot: '#facc15', hair: '#B03A2E', hairStyle: 'longBangs' },
-      { id: 'sewer_blue', name: 'Katana Blue Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#2563eb' },
-      { id: 'sewer_purple', name: 'Bo Staff Purple Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#9333ea' },
-      { id: 'sewer_orange', name: 'Nunchuk Orange Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#ea580c' },
-      { id: 'sewer_red', name: 'Sai Red Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d', eyeMask: '#dc2626' },
+      { id: 'sewer_blue', name: 'Katana Blue Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d' },
+      { id: 'sewer_purple', name: 'Bo Staff Purple Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d' },
+      { id: 'sewer_orange', name: 'Nunchuk Orange Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d' },
+      { id: 'sewer_red', name: 'Sai Red Turtle', franchise: 'Sewer Mutants', gender: 'male', skin: '#15803d', top: '#15803d', bot: '#15803d' },
       { id: 'sewer_sensei', name: 'Splintered Sensei', franchise: 'Sewer Mutants', gender: 'male', skin: '#78350f', top: '#831843', bot: '#831843' },
-
-      // 3. Cyber Shifters
-      { id: 'mech_arcee', name: 'Pink Roadster Bot', franchise: 'Cyber Shifters', gender: 'female', top: '#f472b6', bot: '#f472b6', hat: 'fins' },
-      { id: 'mech_prime', name: 'Hauler Prime', franchise: 'Cyber Shifters', gender: 'male', top: '#dc2626', bot: '#2563eb', hat: 'antennae' },
-      { id: 'mech_beetle', name: 'Scout Beetle Bot', franchise: 'Cyber Shifters', gender: 'male', top: '#eab308', bot: '#eab308', hat: 'horns' },
-      { id: 'mech_megagun', name: 'Megagun Warlord', franchise: 'Cyber Shifters', gender: 'male', top: '#64748b', bot: '#334155', hat: 'cannon' },
-      { id: 'mech_seeker', name: 'Seeker Jet Commander', franchise: 'Cyber Shifters', gender: 'male', top: '#0284c7', bot: '#64748b', hat: 'cockpit' },
-      { id: 'mech_sound', name: 'Cassette Deck Master', franchise: 'Cyber Shifters', gender: 'male', top: '#1e3a8a', bot: '#1e3a8a', hat: 'deck' },
-
-      // 4. Cosmic Cats & Barbarians
-      { id: 'cosmic_cheetah', name: 'Cheetah Speedstress', franchise: 'Cosmic Barbarians', gender: 'female', skin: '#f97316', top: '#ea580c', bot: '#ea580c', hair: '#dc2626' },
-      { id: 'cosmic_falcon', name: 'Falcon Sorceress', franchise: 'Cosmic Barbarians', gender: 'female', top: '#38bdf8', bot: '#ffffff', hat: 'avian' },
-      { id: 'cosmic_lion', name: 'Lionheart Barbarian', franchise: 'Cosmic Barbarians', gender: 'male', top: '#2563eb', bot: '#2563eb', hair: '#b91c1c' },
+      { id: 'mech_arcee', name: 'Pink Roadster Bot', franchise: 'Cyber Shifters', gender: 'female', top: '#f472b6', bot: '#f472b6' },
+      { id: 'mech_prime', name: 'Hauler Prime', franchise: 'Cyber Shifters', gender: 'male', top: '#dc2626', bot: '#2563eb' },
+      { id: 'mech_beetle', name: 'Scout Beetle Bot', franchise: 'Cyber Shifters', gender: 'male', top: '#eab308', bot: '#eab308' },
+      { id: 'mech_megagun', name: 'Megagun Warlord', franchise: 'Cyber Shifters', gender: 'male', top: '#64748b', bot: '#334155' },
+      { id: 'mech_seeker', name: 'Seeker Jet Commander', franchise: 'Cyber Shifters', gender: 'male', top: '#0284c7', bot: '#64748b' },
+      { id: 'mech_sound', name: 'Cassette Deck Master', franchise: 'Cyber Shifters', gender: 'male', top: '#1e3a8a', bot: '#1e3a8a' },
+      { id: 'cosmic_cheetah', name: 'Cheetah Speedstress', franchise: 'Cosmic Barbarians', gender: 'female', skin: '#f97316', top: '#ea580c', bot: '#ea580c' },
+      { id: 'cosmic_falcon', name: 'Falcon Sorceress', franchise: 'Cosmic Barbarians', gender: 'female', top: '#38bdf8', bot: '#ffffff' },
+      { id: 'cosmic_lion', name: 'Lionheart Barbarian', franchise: 'Cosmic Barbarians', gender: 'male', top: '#2563eb', bot: '#2563eb' },
       { id: 'cosmic_panther', name: 'Panther Stalker', franchise: 'Cosmic Barbarians', gender: 'male', skin: '#475569', top: '#581c87', bot: '#581c87' },
       { id: 'cosmic_mummy', name: 'Mummy Sorcerer', franchise: 'Cosmic Barbarians', gender: 'male', skin: '#dc2626', top: '#1e1b4b', bot: '#1e1b4b' },
       { id: 'cosmic_heman', name: 'Power Prince', franchise: 'Cosmic Barbarians', gender: 'male', skin: '#FFE0BD', top: '#78350f', bot: '#78350f', hair: '#E6B800' },
-
-      // 5. Mutant Heroes
-      { id: 'mutant_storm', name: 'Weather Goddess', franchise: 'Mutant 90s', gender: 'female', skin: '#8D5524', top: '#ffffff', bot: '#ffffff', hair: '#ffffff', cape: '#ffffff' },
-      { id: 'mutant_jean', name: 'Telepathic Empress', franchise: 'Mutant 90s', gender: 'female', skin: '#FFE0BD', top: '#0284c7', bot: '#eab308', hair: '#dc2626' },
-      { id: 'mutant_rogue', name: 'Gambling Belle', franchise: 'Mutant 90s', gender: 'female', skin: '#FFE0BD', top: '#15803d', bot: '#eab308', hair: '#78350f' },
-      { id: 'mutant_wolverine', name: 'Feral Berserker', franchise: 'Mutant 90s', gender: 'male', top: '#eab308', bot: '#1d4ed8', hat: 'wings' },
-      { id: 'mutant_cyclops', name: 'Ruby Visor Captain', franchise: 'Mutant 90s', gender: 'male', top: '#1d4ed8', bot: '#1d4ed8', eyeMask: '#dc2626' },
-      { id: 'mutant_magneto', name: 'Magnetic Sovereign', franchise: 'Mutant 90s', gender: 'male', top: '#b91c1c', bot: '#b91c1c', hat: 'helm' },
-
-      // 6. City Vigilantes
-      { id: 'city_cat', name: 'Shadow Feline Burglar', franchise: 'City Vigilantes', gender: 'female', top: '#0f172a', bot: '#0f172a', hat: 'ears' },
-      { id: 'city_bat', name: 'Vigilante Bat', franchise: 'City Vigilantes', gender: 'male', top: '#334155', bot: '#1e293b', hat: 'cowl' },
-      { id: 'city_clown', name: 'Giggle Prince', franchise: 'City Vigilantes', gender: 'male', skin: '#ffffff', top: '#6b21a8', bot: '#6b21a8', hair: '#15803d' },
+      { id: 'mutant_storm', name: 'Weather Goddess', franchise: 'Mutant 90s', gender: 'female', skin: '#8D5524', top: '#ffffff', bot: '#ffffff' },
+      { id: 'mutant_jean', name: 'Telepathic Empress', franchise: 'Mutant 90s', gender: 'female', skin: '#FFE0BD', top: '#0284c7', bot: '#eab308' },
+      { id: 'mutant_rogue', name: 'Gambling Belle', franchise: 'Mutant 90s', gender: 'female', skin: '#FFE0BD', top: '#15803d', bot: '#eab308' },
+      { id: 'mutant_wolverine', name: 'Feral Berserker', franchise: 'Mutant 90s', gender: 'male', top: '#eab308', bot: '#1d4ed8' },
+      { id: 'mutant_cyclops', name: 'Ruby Visor Captain', franchise: 'Mutant 90s', gender: 'male', top: '#1d4ed8', bot: '#1d4ed8' },
+      { id: 'mutant_magneto', name: 'Magnetic Sovereign', franchise: 'Mutant 90s', gender: 'male', top: '#b91c1c', bot: '#b91c1c' },
+      { id: 'city_cat', name: 'Shadow Feline Burglar', franchise: 'City Vigilantes', gender: 'female', top: '#0f172a', bot: '#0f172a' },
+      { id: 'city_bat', name: 'Vigilante Bat', franchise: 'City Vigilantes', gender: 'male', top: '#334155', bot: '#1e293b' },
+      { id: 'city_clown', name: 'Giggle Prince', franchise: 'City Vigilantes', gender: 'male', skin: '#ffffff', top: '#6b21a8', bot: '#6b21a8' },
       { id: 'city_gargoyle', name: 'Gargoyle Sentinel', franchise: 'City Vigilantes', gender: 'male', skin: '#64748b', top: '#78350f', bot: '#78350f' },
-      { id: 'city_sleuth', name: 'Inspector Cyber-Sleuth', franchise: 'City Vigilantes', gender: 'male', top: '#94a3b8', bot: '#94a3b8', hat: 'gadget' },
-
-      // 7. After-School Toons
-      { id: 'toon_gadget', name: 'Goggles Aviator Mouse', franchise: 'After-School Toons', gender: 'female', skin: '#fcd34d', top: '#a855f7', bot: '#a855f7', hair: '#eab308' },
-      { id: 'toon_darkwing', name: 'Terror of the Night', franchise: 'After-School Toons', gender: 'male', skin: '#ffffff', top: '#581c87', bot: '#581c87', hat: 'fedora' },
-      { id: 'toon_scrooge', name: 'Billionaire Adventurer', franchise: 'After-School Toons', gender: 'male', skin: '#ffffff', top: '#b91c1c', bot: '#b91c1c', hat: 'tophat' },
-      { id: 'toon_gumshoe', name: 'Chipmunk Gumshoe', franchise: 'After-School Toons', gender: 'male', skin: '#78350f', top: '#451a03', bot: '#451a03', hat: 'fedora' },
+      { id: 'city_sleuth', name: 'Inspector Cyber-Sleuth', franchise: 'City Vigilantes', gender: 'male', top: '#94a3b8', bot: '#94a3b8' },
+      { id: 'toon_gadget', name: 'Goggles Aviator Mouse', franchise: 'After-School Toons', gender: 'female', skin: '#fcd34d', top: '#a855f7', bot: '#a855f7' },
+      { id: 'toon_darkwing', name: 'Terror of the Night', franchise: 'After-School Toons', gender: 'male', skin: '#ffffff', top: '#581c87', bot: '#581c87' },
+      { id: 'toon_scrooge', name: 'Billionaire Adventurer', franchise: 'After-School Toons', gender: 'male', skin: '#ffffff', top: '#b91c1c', bot: '#b91c1c' },
+      { id: 'toon_gumshoe', name: 'Chipmunk Gumshoe', franchise: 'After-School Toons', gender: 'male', skin: '#78350f', top: '#451a03', bot: '#451a03' },
       { id: 'toon_hawaii', name: 'Hawaiian Chipmunk', franchise: 'After-School Toons', gender: 'male', skin: '#78350f', top: '#dc2626', bot: '#dc2626' },
-      { id: 'toon_bluebomber', name: 'Blue Bomber Android', franchise: 'After-School Toons', gender: 'male', top: '#0284c7', bot: '#0369a1', hat: 'helm' },
-
-      // 8. Arcade Brawlers
-      { id: 'brawler_chunli', name: 'Lightning Kicker Interpol', franchise: 'Arcade Brawlers', gender: 'female', skin: '#FFE0BD', top: '#1d4ed8', bot: '#1d4ed8', hair: '#1A1A1A', hairStyle: 'beehive' },
-      { id: 'brawler_ryu', name: 'White Gi Champion', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#ffffff', hat: 'headband' },
-      { id: 'brawler_ken', name: 'Red Gi Rival', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#dc2626', bot: '#dc2626', hair: '#E6B800' },
+      { id: 'toon_bluebomber', name: 'Blue Bomber Android', franchise: 'After-School Toons', gender: 'male', top: '#0284c7', bot: '#0369a1' },
+      { id: 'brawler_chunli', name: 'Lightning Kicker Interpol', franchise: 'Arcade Brawlers', gender: 'female', skin: '#FFE0BD', top: '#1d4ed8', bot: '#1d4ed8' },
+      { id: 'brawler_ryu', name: 'White Gi Champion', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#ffffff' },
+      { id: 'brawler_ken', name: 'Red Gi Rival', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#dc2626', bot: '#dc2626' },
       { id: 'brawler_cop', name: 'Street Cop Brawler', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#1d4ed8' },
-      { id: 'brawler_raiden', name: 'Lightning Elder', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#ffffff', hat: 'straw' },
-
-      // 9. Space Legends
-      { id: 'space_samus', name: 'Exo-Armor Bounty Hunter', franchise: 'Space Legends', gender: 'female', top: '#ea580c', bot: '#dc2626', hat: 'visor' },
+      { id: 'brawler_raiden', name: 'Lightning Elder', franchise: 'Arcade Brawlers', gender: 'male', skin: '#FFE0BD', top: '#ffffff', bot: '#ffffff' },
+      { id: 'space_samus', name: 'Exo-Armor Bounty Hunter', franchise: 'Space Legends', gender: 'female', top: '#ea580c', bot: '#dc2626' },
       { id: 'space_fox', name: 'Wing Leader Pilot', franchise: 'Space Legends', gender: 'male', skin: '#b45309', top: '#15803d', bot: '#ffffff' },
       { id: 'space_ghost', name: 'Ghost Elimination Buster', franchise: 'Space Legends', gender: 'male', top: '#ca8a04', bot: '#ca8a04' },
-      { id: 'space_demon', name: 'Demon Spirit Hunter', franchise: 'Space Legends', gender: 'male', skin: '#ffffff', top: '#111827', bot: '#111827', hair: '#ffffff' },
-
-      // 10. The 51st Avatar: Chibi Dino Legend
+      { id: 'space_demon', name: 'Demon Spirit Hunter', franchise: 'Space Legends', gender: 'male', skin: '#ffffff', top: '#111827', bot: '#111827' },
       { id: 'kaiju_gzilla', name: 'Gzilla', franchise: 'Prehistoric Legends', isGzilla: true }
     ];
 
-    // Local Storage Cache Management
     function getCacheKey(slot) { return `tara_town_cache_slot_${slot}`; }
 
     window.saveCurrentToSlot = function() {
@@ -772,13 +756,49 @@
         const d = JSON.parse(raw);
         Object.assign(player, d);
         document.getElementById('create-name-input').value = player.name;
+        handleNameInput(player.name);
         document.getElementById('bar-player-name').textContent = player.name + ':';
         renderPreview();
         syncGenderUI();
       } catch (e) {}
     };
 
-    // Onboarding Handling
+    window.handleNameInput = function(val) {
+      const trimmed = val.trim();
+      const lower = trimmed.toLowerCase();
+      const indicator = document.getElementById('name-status-indicator');
+      const hint = document.getElementById('name-hint-text');
+      const enterBtn = document.getElementById('enter-cafe-btn');
+
+      if (trimmed.length < 2) {
+        indicator.className = 'name-status-badge taken';
+        indicator.textContent = '✕ Too Short';
+        hint.textContent = 'Name must be at least 2 characters long.';
+        isNameValidAndAvailable = false;
+      } else if (RESERVED_NAMES.includes(lower)) {
+        indicator.className = 'name-status-badge taken';
+        indicator.textContent = '✕ Reserved / Taken';
+        hint.textContent = `"${trimmed}" is reserved for cafe staff and system services.`;
+        isNameValidAndAvailable = false;
+      } else if (!/^[a-zA-Z0-9 _-]+$/.test(trimmed)) {
+        indicator.className = 'name-status-badge taken';
+        indicator.textContent = '✕ Invalid Chars';
+        hint.textContent = 'Use only letters, numbers, spaces, underscores, or hyphens.';
+        isNameValidAndAvailable = false;
+      } else {
+        indicator.className = 'name-status-badge available';
+        indicator.textContent = '✓ Available';
+        hint.textContent = `"${trimmed}" is open and ready to use!`;
+        isNameValidAndAvailable = true;
+      }
+
+      enterBtn.disabled = !isNameValidAndAvailable;
+      enterBtn.style.opacity = isNameValidAndAvailable ? '1' : '0.5';
+
+      player.name = trimmed || 'Player';
+      document.getElementById('bar-player-name').textContent = player.name + ':';
+    };
+
     window.setCreationGender = function(g) {
       player.gender = g;
       player.retroSkinId = null;
@@ -795,27 +815,23 @@
       renderPreview();
     };
 
-    window.updateCreateName = function(val) {
-      player.name = val.trim() || 'Player';
-      document.getElementById('bar-player-name').textContent = player.name + ':';
-    };
-
     function syncGenderUI() {
       const isFemale = player.gender === 'female';
       document.getElementById('cg-female').classList.toggle('selected', isFemale);
       document.getElementById('cg-male').classList.toggle('selected', !isFemale);
-      document.getElementById('mr-female-btn').classList.toggle('selected', isFemale);
-      document.getElementById('mr-male-btn').classList.toggle('selected', !isFemale);
       buildHairstylesUI();
-      buildWardrobeUI();
+      buildCreationPalettes();
     }
 
     window.completeOnboarding = function() {
+      if (!isNameValidAndAvailable) {
+        alert("Please enter a valid, available display name before joining.");
+        return;
+      }
       document.getElementById('onboarding-modal').style.display = 'none';
-      postRoomMessage("System", `${player.name} entered the cafe.`);
+      postRoomMessage("System", `${player.name} joined the cafe room. Welcome!`);
     };
 
-    // Flyout Drawers
     window.closeAllDrawers = function() {
       document.getElementById('drawer-left').style.display = 'none';
       document.getElementById('drawer-right').style.display = 'none';
@@ -852,25 +868,41 @@
       const drawer = document.getElementById('drawer-right');
       const isVis = drawer.style.display === 'flex';
       window.closeAllDrawers();
-      if (!isVis) drawer.style.display = 'flex';
+      if (!isVis) {
+        drawer.style.display = 'flex';
+        renderChatLog();
+      }
     };
 
-    // Chat System
     function postRoomMessage(sender, text) {
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       chatLogEntries.push({ sender, text, time: timeStr });
-      if (chatLogEntries.length > 50) chatLogEntries.shift();
+      if (chatLogEntries.length > 60) chatLogEntries.shift();
+      renderChatLog();
+    }
 
+    function renderChatLog() {
       const log = document.getElementById('chat-log');
       log.innerHTML = '';
+      if (chatLogEntries.length === 0) {
+        log.innerHTML = '<div style="color: #64748b; font-size: 0.75rem; text-align: center; padding: 16px;">No chats yet. Say hello below!</div>';
+        return;
+      }
       chatLogEntries.forEach(m => {
         const div = document.createElement('div');
-        div.className = 'log-line';
-        div.innerHTML = `<span class="log-time">[${m.time}]</span> <span class="log-sender">${m.sender}:</span> ${m.text}`;
+        const isSys = m.sender === 'System';
+        const isMara = m.sender === 'Mara';
+        div.className = 'log-line' + (isSys ? ' system' : (isMara ? ' mara' : ''));
+        div.innerHTML = `<span class="log-time">[${m.time}]</span> <span class="log-sender" style="${isSys ? 'color:#facc15;' : (isMara ? 'color:#ec4899;' : '')}">${m.sender}:</span> <span>${escapeHtml(m.text)}</span>`;
         log.appendChild(div);
       });
       log.scrollTop = log.scrollHeight;
+    }
+
+    function escapeHtml(string) {
+      const entityMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(string).replace(/[&<>"']/g, s => entityMap[s]);
     }
 
     window.sendChatMessage = function() {
@@ -879,13 +911,20 @@
       if (!val) return;
       postRoomMessage(player.name, val);
       input.value = '';
+
+      // Auto-open chat window so the player sees their posted chat immediately
+      const rightDrawer = document.getElementById('drawer-right');
+      if (rightDrawer.style.display !== 'flex') {
+        window.closeAllDrawers();
+        rightDrawer.style.display = 'flex';
+      }
+      renderChatLog();
     };
 
     document.getElementById('chat-text').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') sendChatMessage();
     });
 
-    // Mara Counter Modal
     window.openMaraCounter = function(tab) {
       document.getElementById('counter-modal').style.display = 'flex';
       switchMaraTab(tab);
@@ -896,7 +935,7 @@
     };
 
     window.switchMaraTab = function(tab) {
-      ['fitting', 'gifts', 'retro', 'coins'].forEach(t => {
+      ['gifts', 'retro', 'coins'].forEach(t => {
         document.getElementById(`tab-${t}`).style.display = (t === tab) ? 'block' : 'none';
         document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
       });
@@ -916,7 +955,6 @@
       closeMaraCounter();
     };
 
-    // Runtime Controls
     window.setDanceMove = function(m) {
       player.danceMove = m;
       closeAllDrawers();
@@ -986,7 +1024,6 @@
       } catch (e) {}
     }
 
-    // World Tap-to-Reveal Nameplate & Walking Kinetics
     canvas.addEventListener('click', (e) => {
       const rect = canvas.getBoundingClientRect();
       const clickXNorm = (e.clientX - rect.left) / rect.width;
@@ -996,22 +1033,19 @@
       const worldX = camX + clickXNorm * viewW;
       const worldY = camY + clickYNorm * viewH;
 
-      // Check Mara touch (opens counter or reveals name)
       const distMara = Math.hypot(worldX - mara.x, worldY - mara.y);
       if (distMara < 55) {
         mara.nameRevealTimer = 180;
-        openMaraCounter('fitting');
+        openMaraCounter('gifts');
         return;
       }
 
-      // Check Player touch (reveals name for 3 seconds)
       const distPlayer = Math.hypot(worldX - player.x, worldY - player.y);
       if (distPlayer < 45) {
         player.nameRevealTimer = 180;
         return;
       }
 
-      // Otherwise walk
       player.targetX = Math.max(80, Math.min(WORLD_W - 80, worldX));
       player.targetY = Math.max(240, Math.min(WORLD_H - 40, worldY));
       player.danceMove = 'none';
@@ -1029,45 +1063,46 @@
       return { camX, camY, viewW, viewH, zoom };
     }
 
-    // Palette and Menu Builders
-    function buildPalettes() {
-      // Skin
+    function buildCreationPalettes() {
       const cSkin = document.getElementById('create-skin-palette');
       cSkin.innerHTML = '';
       SKIN_TONES.forEach(c => {
         const d = document.createElement('div');
         d.className = 'color-swatch' + (player.skinTone === c ? ' active' : '');
         d.style.backgroundColor = c;
-        d.onclick = () => { player.skinTone = c; buildPalettes(); renderPreview(); };
+        d.onclick = () => { player.skinTone = c; buildCreationPalettes(); renderPreview(); };
         cSkin.appendChild(d);
       });
 
-      // Hair
       const cHair = document.getElementById('create-hair-palette');
       cHair.innerHTML = '';
       HAIR_COLORS.forEach(h => {
         const d = document.createElement('div');
         d.className = 'color-swatch' + (player.hairColor === h.hex ? ' active' : '');
         d.style.backgroundColor = h.hex;
-        d.onclick = () => { player.hairColor = h.hex; buildPalettes(); renderPreview(); };
+        d.onclick = () => { player.hairColor = h.hex; buildCreationPalettes(); renderPreview(); };
         cHair.appendChild(d);
       });
 
-      // Mara Fitting Room Dyes
-      const buildSwatches = (elemId, prop) => {
-        const row = document.getElementById(elemId);
-        row.innerHTML = '';
-        CLOTHING_COLORS.forEach(c => {
-          const d = document.createElement('div');
-          d.className = 'color-swatch' + (player[prop] === c ? ' active' : '');
-          d.style.backgroundColor = c;
-          d.onclick = () => { player[prop] = c; buildPalettes(); renderPreview(); };
-          row.appendChild(d);
-        });
-      };
-      buildSwatches('mr-top-palette', 'topColor');
-      buildSwatches('mr-bottom-palette', 'bottomColor');
-      buildSwatches('mr-shoe-palette', 'shoeColor');
+      const cTop = document.getElementById('create-top-palette');
+      cTop.innerHTML = '';
+      CLOTHING_COLORS.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'color-swatch' + (player.topColor === c ? ' active' : '');
+        d.style.backgroundColor = c;
+        d.onclick = () => { player.topColor = c; buildCreationPalettes(); renderPreview(); };
+        cTop.appendChild(d);
+      });
+
+      const cBot = document.getElementById('create-bot-palette');
+      cBot.innerHTML = '';
+      CLOTHING_COLORS.forEach(c => {
+        const d = document.createElement('div');
+        d.className = 'color-swatch' + (player.bottomColor === c ? ' active' : '');
+        d.style.backgroundColor = c;
+        d.onclick = () => { player.bottomColor = c; buildCreationPalettes(); renderPreview(); };
+        cBot.appendChild(d);
+      });
     }
 
     function buildHairstylesUI() {
@@ -1097,67 +1132,6 @@
       });
     }
 
-    function buildWardrobeUI() {
-      const tContainer = document.getElementById('mr-tops-row');
-      const bContainer = document.getElementById('mr-bottoms-row');
-      tContainer.innerHTML = '';
-      bContainer.innerHTML = '';
-
-      if (player.gender === 'female') {
-        const tops = [
-          { id: 'shortDress', label: 'Short Dress' },
-          { id: 'longDress', label: 'Long Dress' },
-          { id: 'blouse', label: 'Blouse' }
-        ];
-        tops.forEach(t => {
-          const btn = document.createElement('button');
-          btn.className = 'action-btn' + (player.topType === t.id ? ' selected' : '');
-          btn.textContent = t.label;
-          btn.onclick = () => { player.topType = t.id; buildWardrobeUI(); renderPreview(); };
-          tContainer.appendChild(btn);
-        });
-
-        const bottoms = [
-          { id: 'none', label: 'None (With Dress)' },
-          { id: 'skirt', label: 'Skirt' },
-          { id: 'pants', label: 'Pants' }
-        ];
-        bottoms.forEach(b => {
-          const btn = document.createElement('button');
-          btn.className = 'action-btn' + (player.bottomType === b.id ? ' selected' : '');
-          btn.textContent = b.label;
-          btn.onclick = () => { player.bottomType = b.id; buildWardrobeUI(); renderPreview(); };
-          bContainer.appendChild(btn);
-        });
-      } else {
-        const tops = [
-          { id: 'tshirt', label: 'T-Shirt' },
-          { id: 'hoodie', label: 'Hoodie' },
-          { id: 'suitJacket', label: 'Suit Top' }
-        ];
-        tops.forEach(t => {
-          const btn = document.createElement('button');
-          btn.className = 'action-btn' + (player.topType === t.id ? ' selected' : '');
-          btn.textContent = t.label;
-          btn.onclick = () => { player.topType = t.id; buildWardrobeUI(); renderPreview(); };
-          tContainer.appendChild(btn);
-        });
-
-        const bottoms = [
-          { id: 'jeans', label: 'Jeans' },
-          { id: 'shorts', label: 'Shorts' },
-          { id: 'suitPants', label: 'Suit Slacks' }
-        ];
-        bottoms.forEach(b => {
-          const btn = document.createElement('button');
-          btn.className = 'action-btn' + (player.bottomType === b.id ? ' selected' : '');
-          btn.textContent = b.label;
-          btn.onclick = () => { player.bottomType = b.id; buildWardrobeUI(); renderPreview(); };
-          bContainer.appendChild(btn);
-        });
-      }
-    }
-
     function buildRetroVaultUI() {
       const grid = document.getElementById('retro-roster-grid');
       grid.innerHTML = '';
@@ -1177,7 +1151,7 @@
             buildRetroVaultUI();
             renderPreview();
             closeMaraCounter();
-            postRoomMessage("Mara", `You unlocked the ${char.name} skin!`);
+            postRoomMessage("Mara", `You equipped the ${char.name} retro skin!`);
           } else {
             alert("Need 100 Coins to unlock! Visit the Buy Coins tab.");
           }
@@ -1186,7 +1160,6 @@
       });
     }
 
-    // Character Rendering Engine (Humanoids + Gzilla)
     function drawAvatarSprite(c, x, y, char, tick = 0) {
       c.save();
       c.translate(x, y);
@@ -1199,7 +1172,6 @@
       let hipSway = 0;
       let danceLegShift = 0;
 
-      // Dancing Mechanics
       if (char.danceMove !== 'none' && !moving) {
         const dRate = (tick * 0.12) / danceSlowdown;
         if (char.danceMove === 'sideToSide') {
@@ -1221,7 +1193,6 @@
         }
       }
 
-      // Social Gestures
       if (char.interactionTimer > 0) {
         const iProg = (180 - char.interactionTimer) / 180;
         if (char.interaction === 'highfive') rightArmAngle = -1.9 + Math.sin(iProg * Math.PI * 4) * 0.2;
@@ -1232,69 +1203,53 @@
 
       c.translate(hipSway, -bodyBob);
 
-      // Render Chibi Dino Gzilla
       if (char.retroSkinId === 'kaiju_gzilla') {
-        // Shadow
         c.fillStyle = 'rgba(0,0,0,0.3)';
         c.beginPath();
         c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
         c.fill();
 
-        // Stubby Tail with wagging kinetics
         const tailWag = Math.sin(tick * 0.25) * 5;
         c.fillStyle = '#166534';
         c.fillRect(-22 + tailWag, -22, 12, 10);
         c.fillStyle = '#334155';
         c.fillRect(-20 + tailWag, -26, 4, 4);
 
-        // Legs
         c.fillStyle = '#15803d';
         c.fillRect(-10, -14, 8, 14);
         c.fillRect(2, -14, 8, 14);
 
-        // Rounded Body
         c.fillStyle = '#16a34a';
         c.fillRect(-12, -38, 24, 26);
-        // Mint belly plate
         c.fillStyle = '#86efac';
         c.fillRect(-6, -34, 12, 18);
 
-        // Dorsal Spine Spikes
         c.fillStyle = '#334155';
         c.fillRect(-14, -38, 3, 5);
         c.fillRect(-14, -30, 3, 5);
 
-        // Oversized Chibi Head
         c.fillStyle = '#16a34a';
         c.fillRect(-14, -56, 28, 20);
-        // Big Dark Eyes
         c.fillStyle = '#0f172a';
         c.fillRect(-8, -50, 4, 6);
         c.fillRect(4, -50, 4, 6);
-        // Snout
         c.fillStyle = '#15803d';
         c.fillRect(-4, -44, 8, 5);
 
-        // Tiny Arms
         c.fillStyle = '#15803d';
         c.fillRect(-12, -32 + Math.sin(tick * 0.2) * 2, 6, 6);
         c.fillRect(6, -32 - Math.sin(tick * 0.2) * 2, 6, 6);
-
       } else {
-        // Standard Humanoid & Parody Characters
-        // Back Hair
         if (char.hairStyle === 'longBack' || char.hairStyle === 'longBangs') {
           c.fillStyle = char.hairColor;
           c.fillRect(-18, -62, 36, 42);
         }
 
-        // Shadow
         c.fillStyle = 'rgba(0,0,0,0.3)';
         c.beginPath();
         c.ellipse(0, 4, 18, 6, 0, 0, Math.PI * 2);
         c.fill();
 
-        // Legs & Pants
         const lLegOffset = moving ? Math.sin(tick * 0.2) * 6 : 0;
         const rLegOffset = moving ? -Math.sin(tick * 0.2) * 6 : 0;
         const lLegXShift = (!moving && danceLegShift !== 0) ? -danceLegShift : 0;
@@ -1321,7 +1276,6 @@
         c.fillStyle = char.shoeColor;
         c.fillRect(2 + rLegXShift, -2 + rLegOffset, 10, 5);
 
-        // Skirts / Dresses
         if (char.topType === 'longDress') {
           c.fillStyle = char.topColor;
           c.fillRect(-14, -28, 28, 26);
@@ -1333,18 +1287,16 @@
           c.fillRect(-13, -28, 26, 14);
         }
 
-        // Torso Base & Tops
         c.fillStyle = char.skinTone;
         c.fillRect(-12, -45, 24, 24);
 
         c.fillStyle = char.topColor;
         if (char.gender === 'male') {
-          c.fillRect(-12, -46, 24, 26); // Closes midriff gap
+          c.fillRect(-12, -46, 24, 26);
         } else {
           c.fillRect(-12, -45, 24, 25);
         }
 
-        // Arms
         c.save();
         c.translate(-12, -42);
         c.rotate(leftArmAngle + (moving ? -walkCycle * 0.4 : 0));
@@ -1363,7 +1315,6 @@
         c.fillRect(-2, 16, 6, 6);
         c.restore();
 
-        // Head & Hair
         c.fillStyle = char.skinTone;
         c.fillRect(-10, -64, 20, 19);
 
@@ -1394,7 +1345,6 @@
         }
       }
 
-      // Tap-To-Reveal Nameplates (Displays for 3 seconds)
       if (char.nameRevealTimer > 0) {
         c.font = 'bold 12px Courier New';
         c.textAlign = 'center';
@@ -1402,7 +1352,6 @@
         c.fillText(char.name, 0, -84);
       }
 
-      // Social Onomatopoeia Action Banner
       if (char.interactionTimer > 0) {
         c.fillStyle = '#facc15';
         c.font = 'bold 16px Courier New';
@@ -1414,7 +1363,6 @@
         c.fillText(sound, 0, -100);
       }
 
-      // Gift Banner
       if (char.giftTimer > 0) {
         c.fillStyle = '#ec4899';
         c.font = 'bold 14px Courier New';
@@ -1424,7 +1372,6 @@
       c.restore();
     }
 
-    // Live Preview Rendering for Onboarding
     function renderPreview() {
       const pCanvas = document.getElementById('previewCanvas');
       const pCtx = pCanvas.getContext('2d');
@@ -1433,12 +1380,10 @@
       drawAvatarSprite(pCtx, 60, 130, dummyChar, 0);
     }
 
-    // Main Game Loop
     let tick = 0;
     function loop() {
       tick++;
 
-      // Player Movement
       const dx = player.targetX - player.x;
       const dy = player.targetY - player.y;
       const dist = Math.hypot(dx, dy);
@@ -1450,13 +1395,11 @@
         player.y = player.targetY;
       }
 
-      // Timers
       if (player.nameRevealTimer > 0) player.nameRevealTimer--;
       if (mara.nameRevealTimer > 0) mara.nameRevealTimer--;
       if (player.giftTimer > 0) player.giftTimer--;
       if (player.interactionTimer > 0) player.interactionTimer--;
 
-      // Drawing World with Zoom Camera
       const { camX, camY, viewW, viewH, zoom } = getCameraViewport();
       ctx.clearRect(0, 0, WORLD_W, WORLD_H);
 
@@ -1468,7 +1411,7 @@
       ctx.fillStyle = '#1e1b4b';
       ctx.fillRect(0, 0, WORLD_W, 200);
 
-      // Retro Neon Sign
+      // Neon Sign
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(WORLD_W / 2 - 250, 40, 500, 70);
       ctx.strokeStyle = '#ec4899';
@@ -1484,7 +1427,7 @@
       ctx.fillStyle = '#312e81';
       ctx.fillRect(0, 200, WORLD_W, WORLD_H - 200);
 
-      // Dance Floor Grid (Right Third)
+      // Dance Floor Grid
       const dfStartX = 980;
       const dfStartY = 240;
       const cols = 6;
@@ -1506,18 +1449,16 @@
       ctx.arc(dfStartX + 170 + Math.sin(tick * 0.03) * 60, dfStartY + 110, 100, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cafe Counter & Mara (Left)
+      // Counter & Mara
       ctx.fillStyle = '#475569';
       ctx.fillRect(80, 220, 240, 80);
       ctx.fillStyle = '#334155';
       ctx.fillRect(70, 215, 260, 15);
-      // Espresso Machine
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(100, 185, 45, 30);
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(115, 175, 15, 10);
 
-      // Mara Counter Attendant Overhead Indicator
       const distToMara = Math.hypot(player.x - mara.x, player.y - mara.y);
       if (distToMara < 75) {
         ctx.fillStyle = '#facc15';
@@ -1526,7 +1467,6 @@
         ctx.fillText("[ Click Mara for Cafe Services ]", mara.x, mara.y - 95);
       }
 
-      // Render Characters
       drawAvatarSprite(ctx, mara.x, mara.y, mara, tick);
       drawAvatarSprite(ctx, player.x, player.y, player, tick);
 
@@ -1535,12 +1475,12 @@
       requestAnimationFrame(loop);
     }
 
-    // Initialize Systems
-    buildPalettes();
+    // Startup
+    buildCreationPalettes();
     syncGenderUI();
     buildHairstylesUI();
-    buildWardrobeUI();
     buildRetroVaultUI();
+    handleNameInput(document.getElementById('create-name-input').value);
     renderPreview();
     requestAnimationFrame(loop);
   </script>
